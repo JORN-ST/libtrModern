@@ -11,7 +11,14 @@ Modern TR-069/TR-181 library in C11 and C++23.
 - Codec v1: shared allocation-free C parser and C++23 wrapper with borrowed parameter names.
 - Backup: SQLite 3.55.0, schema v1. Version 0.2.0, codec 1.
 - Tests: CTest + Unity, GCC/Clang, ASan and UBSan. Run `bash scripts/ci.sh`.
-- Documentation: docs/PROJECT.md, Doxygen in docs/doxygen/html.
+- [Project guide](docs/PROJECT.md) and [roadmap](ROADMAP.md).
+
+## API reference
+
+Run `doxygen Doxyfile` from the repository root and open
+`docs/doxygen/html/index.html`. Alternatively download the `doxygen-html`
+artifact from a successful [CI run](https://github.com/JORN-ST/libtrModern/actions/workflows/ci.yml),
+extract it and open `index.html`.
 
 ## Related projects
 

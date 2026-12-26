@@ -1,31 +1,82 @@
-# libtrModern + modern-acs
+# libtrModern 0.2.0
 
-Modern TR-069/TR-181 stack: one data model, C and C++23 library,
-Go ACS server, ONT simulator, TimescaleDB telemetry.
+libtrModern provides TR-181 Device:2.14 descriptors, a CWMP envelope codec
+and SQLite snapshots (schema 1, SQLite 3.55.0). The generated model contains
+3832 parameters and 471 objects. The Python and Rust generators are compared
+in CI, excluding the hash comment.
 
-## Repositories (Subversion on vUbu)
+## Build and test
 
-| Repository | Working copy | Revision | Contents |
-|---|---|---|---|
-| libtrModern | ~/libcwmp | r15 | C11 + C++23 library, model generator Python/Rust, codec, SQLite backup |
-| modern-acs | ~/modern-acs | r17 | Go ACS server, panel, profiles, telemetry, ONT simulator |
+Run from the repository root with CMake 3.20+, Ninja and compilers supporting
+C11 and C++23 (including std::expected).
 
-## libtrModern 0.2.0
+```sh
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
 
-- Full TR-181 Device:2.14 model generated from Broadband Forum XML:
-  3832 parameters, 471 objects, descriptors in RAM 293.6 KiB x86-64.
-- Generators: Python reference and Rust production, golden test in CI,
-  byte-identical output, old model 2.13 test (3697 parameters).
-- Codec v1: streaming SOAP/XML parse, zero allocation in C,
-  span/string_view/expected in C++23, same test vectors.
-- Backup: SQLite 3.55.0 amalgamation, schema v1, model snapshot.
-- Versioning: library 0.2.0, codec 1, backup schema 1, model Device:2.14.
-- Tests: CTest + Unity, GCC/Clang 23/ASan+UBSan, local CI scripts/ci.sh, 8/8 PASS.
-- Live log: ~/libcwmp/live.log, watch with tail -f.
+Link C clients to `trmodern`, SQLite clients to `trmodern_backup` and C++23
+clients to `trmodern_cpp`. Keep SQLite enabled for the full test suite.
+
+## CWMP codec v1
+
+Pass one complete envelope to trm_codec_parse() or trmodern::parse().
+The parser dispatches on the direct child of Body. It compares local names
+without resolving namespace URIs. It does not validate general XML or implement
+a CWMP session. DTDs and CDATA are unsupported.
+
+The C implementation uses no heap allocation. Keep the input alive and
+unchanged while using parameter names. The ID is copied. Limits are 32 nested
+elements, 64 parameter names and 63 decoded ID bytes. Only the five predefined
+XML entities are decoded in IDs. Parameter names retain raw XML text.
+
+```c
+#include "libtrModern/codec.h"
+#include <string.h>
+
+int check_id(void) {
+  char xml[1024];
+  trm_message_t msg;
+  int n = trm_codec_write_inform_response(xml, sizeof xml, "A&B");
+  if (n < 0 || trm_codec_parse(xml, (size_t)n, &msg) != 0) return 1;
+  return msg.rpc != TRM_RPC_INFORM_RESPONSE || strcmp(msg.id, "A&B") != 0;
+}
+```
+
+## QEMU cross builds
+
+CI uses Debian Bookworm with cmake, ninja-build and qemu-user. Install
+`gcc-<target>`, `g++-<target>` and the matching libc development package.
+Run one command per target, for example
+`bash scripts/cross-test.sh mipsel-linux-gnu`.
+
+| Target | Emulator | Development package |
+|---|---|---|
+| mipsel-linux-gnu | qemu-mipsel | libc6-dev-mipsel-cross |
+| arm-linux-gnueabihf | qemu-arm | libc6-dev-armhf-cross |
+| aarch64-linux-gnu | qemu-aarch64 | libc6-dev-arm64-cross |
+
+CMake passes the target sysroot to QEMU via `-L`. Each job builds Debug
+archives with SQLite and runs smoke, version, model, codec, codec_cpp,
+backup, version2 and model_cpp. Download `libtrModern-<target>-debug`
+from Actions for the static libraries and CTest LastTest.log.
+
+[CI run 51987101587](https://github.com/JORN-ST/libtrModern/actions/runs/51987101587)
+passed 8/8 tests per target on commit 76a5fb8. The MIPS binaries used
+ELF32 little-endian, MIPS32r2 and ABI o32. User-mode emulation covers
+functional behavior. Measure timing and memory separately on hardware.
+
+## Related projects
+
+[modern-acs](https://github.com/JORN-ST/modern-acs) and
+[ont-simulator](https://github.com/JORN-ST/ont-simulator) are separate projects.
+The following integration notes describe an earlier deployment. The library
+test suite does not verify its server configuration or performance.
 
 ## modern-acs
 
-- Go 1.27 server, cgo to libtrModern, panel http://100.94.125.103:8080/
+- Go 1.27 server, cgo to libtrModern, panel on port 8080
   via Tailscale, responsive mobile UI in English.
 - Menu: Dashboard, Devices, Model, Status, Backup, Live telemetry.
 - CWMP endpoint /cwmp: Inform registration, InformResponse.
@@ -49,8 +100,5 @@ Go ACS server, ONT simulator, TimescaleDB telemetry.
 
 ## Next steps
 
-- Model values in RAM with get/set API and type validation.
-- Real XML tokenizer, session state machine, HTTP transport in library.
-- ARM/MIPS cross-compile and QEMU tests.
-- TLS mutual, delta firmware update, USP/MQTT bridge.
-- Prototype device on RTL960 boards, full model demo.
+See the [roadmap](https://github.com/JORN-ST/libtrModern/blob/main/ROADMAP.md)
+for namespace handling, session state, transport and hardware qualification.

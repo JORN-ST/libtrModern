@@ -1,0 +1,10 @@
+#ifndef LIBCWMP_CWMP_H
+#define LIBCWMP_CWMP_H
+#ifdef __cplusplus
+extern "C" {
+#endif
+const char *cwmp_version(void);
+#ifdef __cplusplus
+}
+#endif
+#endif

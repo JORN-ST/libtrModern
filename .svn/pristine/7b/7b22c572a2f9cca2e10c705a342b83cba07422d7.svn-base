@@ -1,0 +1,19 @@
+#!/bin/bash
+# Lokalne CI libtrModern: build GCC+Clang, testy, sanitizery, benchmark
+set -e
+cd "$(dirname "$0")/.."
+echo "== build GCC =="
+cmake -S . -B build-gcc -G Ninja -DCMAKE_C_COMPILER=gcc > /dev/null
+cmake --build build-gcc
+ctest --test-dir build-gcc --output-on-failure
+echo "== build Clang =="
+cmake -S . -B build-clang -G Ninja -DCMAKE_C_COMPILER=$HOME/compilers/llvm-23.1.8/bin/clang > /dev/null
+cmake --build build-clang
+ctest --test-dir build-clang --output-on-failure
+echo "== sanitizery ASan+UBSan =="
+cmake -S . -B build-san -G Ninja -DCMAKE_C_COMPILER=$HOME/compilers/llvm-23.1.8/bin/clang -DCMAKE_C_FLAGS="-fsanitize=address,undefined -fno-sanitize-recover=all" -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined" > /dev/null
+cmake --build build-san
+ctest --test-dir build-san --output-on-failure
+echo "== benchmark =="
+./build-gcc/bench_session
+echo "CI PASS"

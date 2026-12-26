@@ -1,0 +1,3 @@
+#include "libcwmp/cwmp.h"
+#include <string.h>
+int main(void) { return strcmp(cwmp_version(), "0.1.0-dev") != 0; }

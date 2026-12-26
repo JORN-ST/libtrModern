@@ -1,0 +1,5 @@
+# ninja log v7
+0	15	1798295863885656231	CMakeFiles/cwmp.dir/src/cwmp.c.o	64b4e9dc20396ff6
+0	26	1798295863891194429	CMakeFiles/test_smoke.dir/tests/test_smoke.c.o	58c68619c08dbdb3
+15	314	1798295863906166823	libcwmp.a	e520992a3cbd6c6b
+314	329	1798295864201656114	test_smoke	89f3a9b8a8836e0

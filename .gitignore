@@ -1,0 +1,8 @@
+build/
+build-gcc/
+build-clang/
+build-san/
+target/
+live.log
+docs/doxygen/
+*.db

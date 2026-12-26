@@ -1,0 +1,1 @@
+/* libtrModern core. Wersja w version.c */

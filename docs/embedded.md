@@ -240,3 +240,32 @@ pliku ani krótszego czasu. Wyniki są orientacyjne: stała kolejność wariant�
 rozgrzany cache plików, zmienne obciążenie i taktowanie mogą wpływać na
 różnice. Przed decyzją dla ONT powtórz serię na sprzęcie i z rzeczywistym
 ruchem operatora.
+
+## Porównanie architektur z GitHub Actions
+
+[Pełna macierz 32 wariantów CSV](optimization/ci-matrix.csv) pochodzi z
+[uruchomienia 51995369824](https://github.com/JORN-ST/libtrModern/actions/runs/51995369824)
+dla commitu 5a398e0. Debian Bookworm, GCC 12.2, model FULL, rdzeń C bez SQLite.
+Wszystkie 32 warianty przeszły po trzy testy funkcjonalne. W CSV native
+oznacza runner x86-64. Porównujemy zmiany w obrębie jednej architektury.
+Wyniki vUbu powyżej pochodzą z innej wersji GCC.
+
+| Platforma | Najmniejsza .text | Flagi przy minimum | Plik po strip dla tych flag | .text dla -O2 bez IPO |
+|---|---:|---|---:|---:|
+| MIPS32 LE | 4160 B | -Os lub -Oz z LTO | 263 784 B | 5168 B |
+| ARMv7 HF | 3360 B | -Os lub -Oz bez LTO | 222 648 B | 3700 B |
+| AArch64 | 3076 B | -Os lub -Oz bez LTO | 264 160 B | 3396 B |
+| x86-64 | 2942 B | -Oz z LTO | 227 456 B | 3781 B |
+
+**MIPS.** EmbeddedSize z IPO zmniejszył .text o 1008 B (19,5%)
+względem Release bez IPO, lecz cały plik po strip zmalał tylko o 16 B.
+Na tej próbce -Oz nie poprawił wyniku -Os. Do walidacji na SoC zacznij
+od -Os z IPO i porównaj z -O2.
+
+**ARM.** Na obu celach najmniejszą sekcję kodu uzyskaliśmy bez LTO.
+Na ARMv7 włączenie IPO przy -Os dodało 84 B, a na AArch64 20 B.
+Wszystkie osiem wariantów miało w obrębie każdego celu ARM tę samą
+długość pliku po strip. Przy planowaniu Flash porównaj również docelowy
+obraz po pakowaniu i kompresji. Jeśli ograniczeniem jest rozmiar modelu,
+najpierw oceń wymagane prefiksy parametrów. Żaden wynik z QEMU nie
+rozstrzyga o czasie wykonania na sprzęcie.

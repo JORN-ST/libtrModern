@@ -32,3 +32,9 @@ jobs:
       - run: doxygen Doxyfile
       - uses: actions/upload-artifact@v4
         with: { name: doxygen-html, path: docs/doxygen/html }
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y clang-format
+      - run: find include src -name '*.c' -o -name '*.h' -o -name '*.cpp' -o -name '*.hpp' | grep -v model_generated | grep -v sqlite | xargs clang-format --dry-run --Werror

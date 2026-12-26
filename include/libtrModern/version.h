@@ -10,10 +10,10 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-const char *trmodern_version(void);
+const char* trmodern_version(void);
 int trmodern_codec_version(void);
 int trmodern_backup_schema_version(void);
-const char *trmodern_sqlite_version(void);
+const char* trmodern_sqlite_version(void);
 #ifdef __cplusplus
 }
 #endif

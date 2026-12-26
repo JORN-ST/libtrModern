@@ -3,7 +3,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-const char *trmodern_version(void);
+const char* trmodern_version(void);
 #ifdef __cplusplus
 }
 #endif

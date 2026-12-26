@@ -73,7 +73,7 @@ static int read_id(const char* p, const char* end, trm_message_t* msg) {
 int trm_codec_parse(const char* xml, size_t len, trm_message_t* out) {
   if (!xml || !out || !len || memchr(xml, 0, len)) return -1;
   memset(out, 0, sizeof(*out));
-  Tag stack[32];
+  Tag stack[32] = {0};
   size_t depth = 0;
   int root = 0, header = 0, body = 0, seen_id = 0;
   const char* p = xml;

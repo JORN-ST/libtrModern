@@ -15,6 +15,8 @@ uses eight bytes per descriptor. Rebuild consumers after this ABI change.
 
 ## Build and test
 
+See [Embedded Linux build profiles](embedded.md) for SDK integration, stack budgets, model subsets and the optimization matrix.
+
 Run from the repository root with CMake 3.20+, Ninja and compilers supporting
 C11 and C++23 (including std::expected).
 

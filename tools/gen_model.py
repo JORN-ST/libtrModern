@@ -32,9 +32,13 @@ def collect(root):
     return sorted(seen.items())
 
 
-def main(xml_path, out_h, out_c, out_hpp=None):
+def main(xml_path, out_h, out_c, out_hpp=None, profile="FULL"):
     data = Path(xml_path).read_bytes()
     items = collect(ET.fromstring(data))
+    if profile != "FULL":
+        profiles = Path(__file__).with_name("model-profiles.txt").read_text().splitlines()
+        prefixes = {k: tuple(v) for k, *v in map(str.split, profiles)}[profile]
+        items = [item for item in items if item[0].startswith(prefixes)]
     if not items:
         raise ValueError("empty model")
     offset, pool, rows = 0, [], []

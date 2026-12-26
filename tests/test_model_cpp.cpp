@@ -4,7 +4,7 @@
 #include <cstring>
 #include <iostream>
 int main() {
-    static_assert(trmodern::kParams.size() == 3832);
+    static_assert(trmodern::kParams.size() == EXPECTED_COUNT);
     assert((int)trmodern::kParams.size() == TRM_PARAM_COUNT);
     for (size_t i = 0; i < trmodern::kParams.size(); i++) {
         assert(trmodern::kParams[i].path == trm_param_path(i));

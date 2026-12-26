@@ -13,6 +13,12 @@ int main() {
   assert(m && m->rpc == trmodern::Rpc::GetParameterValues);
   assert(m->id == "7" && m->names.size() == 1);
   assert(m->names[0] == "Device.DeviceInfo.Manufacturer");
+  trm_message_t workspace;
+  auto reused =
+      trmodern::parse_with_workspace(std::span<const char>(getpv, std::strlen(getpv)), workspace);
+  assert(reused && reused->names == m->names && reused->id == m->id);
+  assert(!trmodern::parse_with_workspace({}, workspace));
+  assert(reused->names[0] == "Device.DeviceInfo.Manufacturer");
   auto bad = trmodern::parse(std::span<const char>("xxx", 3));
   assert(!bad);
   auto resp = trmodern::write_inform_response("42");
@@ -24,6 +30,7 @@ int main() {
   assert(escaped);
   auto decoded = trmodern::parse(*escaped);
   assert(decoded && decoded->id == "A&B");
+  assert(trmodern::write_inform_response(std::string(63, 34)));
   assert(!trmodern::write_inform_response(std::string(64, 'a')));
   std::cout << "codec_cpp OK\n";
   return 0;

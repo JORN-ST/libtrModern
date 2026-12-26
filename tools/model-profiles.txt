@@ -1,0 +1,4 @@
+MINIMAL Device.DeviceInfo. Device.ManagementServer.
+GPON Device.DeviceInfo. Device.ManagementServer. Device.Optical. Device.Ethernet. Device.IP. Device.Bridging.
+ROUTER Device.DeviceInfo. Device.ManagementServer. Device.IP. Device.Routing. Device.NAT. Device.DHCPv4. Device.DHCPv6. Device.Firewall. Device.DNS.
+WIFI Device.DeviceInfo. Device.ManagementServer. Device.WiFi.

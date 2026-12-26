@@ -3,7 +3,7 @@
 #include <string.h>
 void setUp(void) {}
 void tearDown(void) {}
-static void test_count(void) { TEST_ASSERT_EQUAL_INT(3832, TRM_PARAM_COUNT); }
+static void test_count(void) { TEST_ASSERT_EQUAL_INT(EXPECTED_COUNT, TRM_PARAM_COUNT); }
 static void test_sorted(void) {
     for (int i = 1; i < TRM_PARAM_COUNT; i++)
         TEST_ASSERT_TRUE(strcmp(trm_param_path(i-1), trm_param_path(i)) < 0);

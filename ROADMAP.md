@@ -38,6 +38,8 @@ a rejected write and reconnect using reproducible fixtures.
 
 ## 0.8 — Embedded targets
 
+- [x] Add Linux profiles, model subsets, stack checks and an eight-variant optimization matrix per target.
+
 Maintain full CTest builds on ARMv7, AArch64 and little-endian MIPS under QEMU.
 Provide OpenWrt packaging and an RTL960 prototype demo. Publish flash, RAM,
 stack and latency measurements for the full model.

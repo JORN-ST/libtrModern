@@ -3,6 +3,7 @@
 #include <stddef.h>
 
 #include "libtrModern/model_generated.h"
+#include "libtrModern/version.h"
 #include "sqlite3.h"
 int trm_backup_save(const char* db_path) {
   sqlite3* db = NULL;

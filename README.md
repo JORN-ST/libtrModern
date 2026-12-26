@@ -13,6 +13,13 @@ Modern TR-069/TR-181 library in C11 and C++23.
 - Tests: CTest + Unity, GCC/Clang, ASan and UBSan. Run `bash scripts/ci.sh`.
 - [Project guide](docs/PROJECT.md) and [roadmap](ROADMAP.md).
 
+## Embedded Linux
+
+[Profiles, model subsets, stack budgets and benchmarks (PL)](docs/embedded.md) · [Embedded CI](https://github.com/JORN-ST/libtrModern/actions/workflows/embedded.yml)
+
+Use `cmake --preset Release` for the hardened Linux baseline. Plain CMake
+keeps SDK policy. For ONT builds compare EmbeddedSize with Release on the target.
+
 ## Model ABI change (unreleased)
 
 Rebuild all consumers. Use `trm_param_path(i)` and `trm_param_type(i)` in C.

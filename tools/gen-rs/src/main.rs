@@ -38,6 +38,12 @@ fn main() {
             params.entry(format!("{}{}", current_obj, name)).or_insert((access, "string".into()));
         }
     }
+    if let Some(profile) = args.get(5).filter(|s| s.as_str() != "FULL") {
+        let prefixes: Vec<_> = include_str!("../../model-profiles.txt").lines()
+            .find(|l| l.split_whitespace().next() == Some(profile.as_str()))
+            .expect("unknown profile").split_whitespace().skip(1).collect();
+        params.retain(|name, _| prefixes.iter().any(|prefix| name.starts_with(*prefix)));
+    }
     assert!(!params.is_empty());
     let hash = std::process::Command::new("sha256sum").arg("--").arg(&args[1]).output().unwrap();
     assert!(hash.status.success());

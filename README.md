@@ -1,5 +1,8 @@
 # libtrModern
 
+![C](https://img.shields.io/badge/C-11-blue) ![C++](https://img.shields.io/badge/C%2B%2B-23-blue) ![CMake](https://img.shields.io/badge/CMake-Ninja-green) ![SQLite](https://img.shields.io/badge/SQLite-3.55-lightgrey) ![Rust](https://img.shields.io/badge/Rust-generator-orange) ![Python](https://img.shields.io/badge/Python-generator-yellow) ![License](https://img.shields.io/badge/License-PolyForm%20Noncommercial-red)
+
+
 Modern TR-069/TR-181 library in C11 and C++23.
 
 - Full TR-181 Device:2.14 model generated from Broadband Forum XML:

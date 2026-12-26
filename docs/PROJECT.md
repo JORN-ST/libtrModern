@@ -7,6 +7,8 @@ in CI, including the SHA-256 digest.
 
 ## Shared offset model
 
+[Runtime measurements](runtime/report.md) cover native Linux and WSL2.
+
 See [the memory report and migration guide](model-memory.md) for measured
 ELF section sizes on MIPS32, ARMv7, AArch64 and x86-64. The shared table
 uses eight bytes per descriptor. Rebuild consumers after this ABI change.

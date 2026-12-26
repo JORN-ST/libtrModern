@@ -1,5 +1,6 @@
 # TR-181: wspólny model C i C++ oraz pomiar pamięci
 
+[Pomiar RSS, PSS i czasu CPU na dwóch hostach](runtime/report.md)
 ## Co zmienia się w urządzeniu ONT
 
 Dla 3832 parametrów Device:2.14 obie warstwy językowe czytają teraz jedną

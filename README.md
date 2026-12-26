@@ -21,6 +21,15 @@ With both APIs linked, measured model data fell by 30.21% on MIPS32 and ARMv7
 and 50.25% on AArch64 and x86-64. These are ELF section sizes, not process RSS.
 [Detailed report and migration (PL)](docs/model-memory.md) · [Raw CSV](docs/model-memory.csv)
 
+## Runtime benchmark (Linux x86-64)
+
+[Runtime report and raw data](docs/runtime/report.md) · [Benchmark source](bench/runtime)
+
+With both APIs active, median process RSS fell by 580 KiB on both test hosts.
+Random indexed reads used 46–48% less CPU time per parameter. Full scans
+changed little on WSL2. C++ length reads regressed there. See the report
+for paired measurements, limitations and reproduction steps.
+
 ## API reference
 
 Run `doxygen Doxyfile` from the repository root and open

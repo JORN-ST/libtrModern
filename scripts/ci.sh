@@ -26,13 +26,14 @@ export PATH="$HOME/.cargo/bin:$PATH"
 python3 tools/gen_model.py model/tr-181-2-14-1-common.xml "$tmp"/model_py.h "$tmp"/model_py.c "$tmp"/model_py.hpp
 (cd tools/gen-rs && cargo build --release -q)
 ./tools/gen-rs/target/release/gen-model model/tr-181-2-14-1-common.xml "$tmp"/model_rs.h "$tmp"/model_rs.c "$tmp"/model_rs.hpp
-grep -v 'model sha256' "$tmp"/model_py.h > "$tmp"/py.h; grep -v 'model sha256' "$tmp"/model_rs.h > "$tmp"/rs.h
-diff "$tmp"/py.h "$tmp"/rs.h
-grep -v 'model sha256' "$tmp"/model_py.c > "$tmp"/py.c; grep -v 'model sha256' "$tmp"/model_rs.c > "$tmp"/rs.c
-diff "$tmp"/py.c "$tmp"/rs.c
-grep -v 'model sha256' "$tmp"/model_py.hpp > "$tmp"/py.hpp; grep -v 'model sha256' "$tmp"/model_rs.hpp > "$tmp"/rs.hpp
-diff "$tmp"/py.hpp "$tmp"/rs.hpp
+for ext in h c hpp; do
+  diff "$tmp/model_py.$ext" "$tmp/model_rs.$ext"
+done
+diff "$tmp/model_py.h" include/libtrModern/model_generated.h
+diff "$tmp/model_py.hpp" include/libtrModern/model_generated.hpp
+diff "$tmp/model_py.c" src/model_generated.c
 echo "GOLDEN OK"
+python3 tests/test_generated_model.py
 echo "== test starszego modelu 2.13 =="
 python3 tests/test_old_model.py
 echo "CI PASS"

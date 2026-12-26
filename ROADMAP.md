@@ -6,6 +6,8 @@ codec and SQLite backup. It does not implement a complete CWMP session.
 
 ## 0.3 — SOAP and CWMP interoperability
 
+- [x] Share one offset-based table across C and C++. See the [measurements](docs/model-memory.md).
+
 - [x] Share parsing across C and C++, preserve ID with mustUnderstand, escape XML
   text and select the RPC directly inside Body. See [#3](https://github.com/JORN-ST/libtrModern/issues/3).
 - [ ] Resolve namespace URIs, handle numeric character references and report

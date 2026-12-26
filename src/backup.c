@@ -19,9 +19,9 @@ int trm_backup_save(const char* db_path) {
   sqlite3_prepare_v2(db, "INSERT INTO params(path,access,type,value) VALUES(?1,?2,?3,'')", -1, &st,
                      NULL);
   for (int i = 0; i < TRM_PARAM_COUNT; i++) {
-    sqlite3_bind_text(st, 1, trm_params[i].path, -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(st, 1, trm_param_path(i), trm_params[i].path_length, SQLITE_STATIC);
     sqlite3_bind_int(st, 2, (int)trm_params[i].access);
-    sqlite3_bind_text(st, 3, trm_params[i].type, -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(st, 3, trm_param_type(i), -1, SQLITE_STATIC);
     if (sqlite3_step(st) != SQLITE_DONE) {
       sqlite3_finalize(st);
       sqlite3_close(db);

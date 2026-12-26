@@ -3,7 +3,13 @@
 libtrModern provides TR-181 Device:2.14 descriptors, a CWMP envelope codec
 and SQLite snapshots (schema 1, SQLite 3.55.0). The generated model contains
 3832 parameters and 471 objects. The Python and Rust generators are compared
-in CI, excluding the hash comment.
+in CI, including the SHA-256 digest.
+
+## Shared offset model
+
+See [the memory report and migration guide](model-memory.md) for measured
+ELF section sizes on MIPS32, ARMv7, AArch64 and x86-64. The shared table
+uses eight bytes per descriptor. Rebuild consumers after this ABI change.
 
 ## Build and test
 

@@ -6,12 +6,20 @@
 Modern TR-069/TR-181 library in C11 and C++23.
 
 - Full TR-181 Device:2.14 model generated from Broadband Forum XML:
-  3832 parameters, 471 objects, descriptors in RAM 293.6 KiB x86-64.
+  3832 parameters, 471 objects, one 30,656-byte descriptor table and a 181,817-byte path pool.
 - Generators: Python reference and Rust production, golden test in CI.
 - Codec v1: shared allocation-free C parser and C++23 wrapper with borrowed parameter names.
 - Backup: SQLite 3.55.0, schema v1. Version 0.2.0, codec 1.
 - Tests: CTest + Unity, GCC/Clang, ASan and UBSan. Run `bash scripts/ci.sh`.
 - [Project guide](docs/PROJECT.md) and [roadmap](ROADMAP.md).
+
+## Model ABI change (unreleased)
+
+Rebuild all consumers. Use `trm_param_path(i)` and `trm_param_type(i)` in C.
+C++ `kParams[i]` returns a view by value and requires linking the C model.
+With both APIs linked, measured model data fell by 30.21% on MIPS32 and ARMv7
+and 50.25% on AArch64 and x86-64. These are ELF section sizes, not process RSS.
+[Detailed report and migration (PL)](docs/model-memory.md) · [Raw CSV](docs/model-memory.csv)
 
 ## API reference
 

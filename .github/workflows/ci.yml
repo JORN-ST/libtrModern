@@ -6,6 +6,7 @@ jobs:
       matrix:
         os: [ubuntu-latest]
         compiler: [gcc, clang]
+        config: [Debug, Release]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -13,7 +14,12 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y cmake ninja-build g++ clang python3
       - name: Build and test
         run: |
-          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          if [[ "${{ matrix.compiler }}" == clang ]]; then
+            export CC=clang CXX=clang++
+          else
+            export CC=gcc CXX=g++
+          fi
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=${{ matrix.config }}
           cmake --build build
           cd build && ctest --output-on-failure
   generators:
@@ -23,7 +29,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - name: Generator golden test
-        run: python3 tools/gen_model.py model/tr-181-2-14-1-common.xml /tmp/gen && ls /tmp/gen || python3 tools/gen_model.py --help || true
+        run: bash scripts/ci.sh --generators-only
   docs:
     runs-on: ubuntu-latest
     steps:
@@ -44,7 +50,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y cmake ninja-build g++ clang
       - run: |
-          cmake -S . -B build-san -G Ninja -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined" -DCMAKE_C_FLAGS="-fsanitize=address,undefined"
+          cmake -S . -B build-san -G Ninja -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-sanitize-recover=all" -DCMAKE_C_FLAGS="-fsanitize=address,undefined -fno-sanitize-recover=all"
           cmake --build build-san
           cd build-san && ctest --output-on-failure
   cross:
@@ -54,8 +60,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y cmake ninja-build gcc-${{ matrix.target }} g++-${{ matrix.target }} qemu-user-static || true
-      - run: echo "cross ${{ matrix.target }}"
+      - run: sudo apt-get update && sudo apt-get install -y cmake ninja-build gcc-${{ matrix.target }} g++-${{ matrix.target }} qemu-user-static
+      - run: |
+          ${{ matrix.target }}-gcc -std=c11 -static -Iinclude -Itests/unity src/codec.c tests/unity/unity.c tests/test_codec.c -o test-codec
+          arch=${{ matrix.target }}
+          qemu-${arch%%-*}-static ./test-codec
   coverage:
     runs-on: ubuntu-latest
     steps:
@@ -64,7 +73,7 @@ jobs:
       - run: |
           cmake -S . -B build-cov -G Ninja -DCMAKE_CXX_FLAGS="--coverage" -DCMAKE_C_FLAGS="--coverage"
           cmake --build build-cov && cd build-cov && ctest
-          gcovr -r .. --xml -o coverage.xml || true
+          gcovr -r .. --xml -o coverage.xml
       - uses: actions/upload-artifact@v4
         with: { name: coverage, path: build-cov/coverage.xml }
   tidy:
@@ -72,16 +81,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y clang-tidy cmake ninja-build
-      - run: cmake -S . -B build -G Ninja -DCMAKE_EXPORT_COMPILE_COMMANDS=ON && clang-tidy -p build src/codec.c || true
+      - run: cmake -S . -B build -G Ninja -DCMAKE_EXPORT_COMPILE_COMMANDS=ON && clang-tidy -p build src/codec.c
   fuzz:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build
-      - run: echo "fuzz target build, short run in CI"
+      - run: |
+          clang -Iinclude -fsanitize=fuzzer,address,undefined -fno-sanitize-recover=all src/codec.c tests/fuzz_codec.c -o fuzz-codec
+          mkdir corpus
+          echo '<Envelope><Body><Inform/></Body></Envelope>' > corpus/inform
+          ./fuzz-codec -runs=10000 corpus
   benchmark:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y cmake ninja-build g++
-      - run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build && ./build/bench_session || true
+      - run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build && ./build/bench_session

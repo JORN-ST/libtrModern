@@ -8,10 +8,9 @@ Modern TR-069/TR-181 library in C11 and C++23.
 - Full TR-181 Device:2.14 model generated from Broadband Forum XML:
   3832 parameters, 471 objects, descriptors in RAM 293.6 KiB x86-64.
 - Generators: Python reference and Rust production, golden test in CI.
-- Codec v1: streaming SOAP/XML, zero allocation in C,
-  span/string_view/expected in C++23.
+- Codec v1: shared allocation-free C parser and C++23 wrapper with borrowed parameter names.
 - Backup: SQLite 3.55.0, schema v1. Version 0.2.0, codec 1.
-- Tests: CTest + Unity, GCC/Clang 23/ASan+UBSan, scripts/ci.sh 8/8 PASS.
+- Tests: CTest + Unity, GCC/Clang, ASan and UBSan. Run `bash scripts/ci.sh`.
 - Documentation: docs/PROJECT.md, Doxygen in docs/doxygen/html.
 
 ## Related projects
@@ -22,3 +21,20 @@ Modern TR-069/TR-181 library in C11 and C++23.
 ## modernTR
 
 libtrModern, modern-acs and ont-simulator form one project: modernTR.
+
+## Codec contract
+
+Pass one complete envelope and keep its buffer alive while reading parameter
+name views. The parser matches local names and checks paired tags. It does
+not resolve namespace URIs or validate arbitrary XML. DTDs and CDATA are
+unsupported. Limits are 32 nested elements, 64 parameter names and 63 bytes
+of decoded ID. IDs support the five predefined XML entities. Parameter names
+retain their original XML text. Discard output on error.
+
+## Development
+
+Use CMake, Ninja, GCC, Clang, Python 3 and Cargo. Override compiler paths with
+GCC, GXX, CLANG and CLANGXX. The older model test downloads a Broadband Forum
+fixture on first use. Run `bash scripts/ci.sh --generators-only` for generator checks.
+
+See the [roadmap](ROADMAP.md) for milestones and acceptance criteria.

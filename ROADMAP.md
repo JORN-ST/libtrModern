@@ -36,7 +36,7 @@ a rejected write and reconnect using reproducible fixtures.
 
 ## 0.8 — Embedded targets
 
-Extend codec checks to full builds on ARMv7, AArch64 and MIPS under QEMU.
+Maintain full CTest builds on ARMv7, AArch64 and little-endian MIPS under QEMU.
 Provide OpenWrt packaging and an RTL960 prototype demo. Publish flash, RAM,
 stack and latency measurements for the full model.
 

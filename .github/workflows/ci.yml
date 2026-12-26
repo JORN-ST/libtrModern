@@ -55,16 +55,30 @@ jobs:
           cd build-san && ctest --output-on-failure
   cross:
     strategy:
+      fail-fast: false
       matrix:
-        target: [arm-linux-gnueabihf, aarch64-linux-gnu, mipsel-linux-gnu]
+        include:
+          - {target: mipsel-linux-gnu, libc: mipsel}
+          - {target: arm-linux-gnueabihf, libc: armhf}
+          - {target: aarch64-linux-gnu, libc: arm64}
     runs-on: ubuntu-latest
+    container: debian:bookworm-slim
     steps:
+      - name: Install cross compiler, sysroot and QEMU
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates cmake ninja-build qemu-user \
+            gcc-${{ matrix.target }} g++-${{ matrix.target }} libc6-dev-${{ matrix.libc }}-cross
       - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y cmake ninja-build gcc-${{ matrix.target }} g++-${{ matrix.target }} qemu-user-static
-      - run: |
-          ${{ matrix.target }}-gcc -std=c11 -static -Iinclude -Itests/unity src/codec.c tests/unity/unity.c tests/test_codec.c -o test-codec
-          arch=${{ matrix.target }}
-          qemu-${arch%%-*}-static ./test-codec
+      - name: Build libraries and run CTest under QEMU
+        run: bash scripts/cross-test.sh ${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: libtrModern-${{ matrix.target }}-debug
+          path: |
+            build-${{ matrix.target }}/lib*.a
+            build-${{ matrix.target }}/Testing/Temporary/LastTest.log
+          if-no-files-found: error
   coverage:
     runs-on: ubuntu-latest
     steps:

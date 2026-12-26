@@ -38,3 +38,14 @@ GCC, GXX, CLANG and CLANGXX. The older model test downloads a Broadband Forum
 fixture on first use. Run `bash scripts/ci.sh --generators-only` for generator checks.
 
 See the [roadmap](ROADMAP.md) for milestones and acceptance criteria.
+
+### Cross builds under QEMU
+
+The cross jobs run independently in Debian Bookworm. For MIPS32 little-endian
+install cmake, ninja-build, gcc-mipsel-linux-gnu, g++-mipsel-linux-gnu,
+libc6-dev-mipsel-cross and qemu-user. From the repository root run
+`bash scripts/cross-test.sh mipsel-linux-gnu`. Use a fresh build directory
+when changing compilers. The script builds Debug libraries with SQLite,
+prints the codec executable's ELF header and runs CTest via qemu-mipsel
+with the target sysroot. CI archives static libraries and LastTest.log.
+Other targets are arm-linux-gnueabihf and aarch64-linux-gnu.

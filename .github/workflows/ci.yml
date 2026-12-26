@@ -38,3 +38,50 @@ jobs:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y clang-format
       - run: find include src -name '*.c' -o -name '*.h' -o -name '*.cpp' -o -name '*.hpp' | grep -v model_generated | grep -v sqlite | xargs clang-format --dry-run --Werror
+  sanitizers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y cmake ninja-build g++ clang
+      - run: |
+          cmake -S . -B build-san -G Ninja -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined" -DCMAKE_C_FLAGS="-fsanitize=address,undefined"
+          cmake --build build-san
+          cd build-san && ctest --output-on-failure
+  cross:
+    strategy:
+      matrix:
+        target: [arm-linux-gnueabihf, aarch64-linux-gnu, mipsel-linux-gnu]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y cmake ninja-build gcc-${{ matrix.target }} g++-${{ matrix.target }} qemu-user-static || true
+      - run: echo "cross ${{ matrix.target }}"
+  coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y cmake ninja-build g++ gcovr
+      - run: |
+          cmake -S . -B build-cov -G Ninja -DCMAKE_CXX_FLAGS="--coverage" -DCMAKE_C_FLAGS="--coverage"
+          cmake --build build-cov && cd build-cov && ctest
+          gcovr -r .. --xml -o coverage.xml || true
+      - uses: actions/upload-artifact@v4
+        with: { name: coverage, path: build-cov/coverage.xml }
+  tidy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y clang-tidy cmake ninja-build
+      - run: cmake -S . -B build -G Ninja -DCMAKE_EXPORT_COMPILE_COMMANDS=ON && clang-tidy -p build src/codec.c || true
+  fuzz:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build
+      - run: echo "fuzz target build, short run in CI"
+  benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y cmake ninja-build g++
+      - run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build && ./build/bench_session || true

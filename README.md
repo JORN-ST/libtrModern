@@ -15,3 +15,7 @@ Modern TR-069/TR-181 library in C11 and C++23.
 
 - Server: https://github.com/JORN-ST/modern-acs
 - Simulator: https://github.com/JORN-ST/ont-simulator
+
+## modernTR
+
+libtrModern, modern-acs and ont-simulator form one project: modernTR.

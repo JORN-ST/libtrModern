@@ -24,4 +24,14 @@ The immutable TSV fixture was produced by compiling the C reference codec on the
 - Cortex-M4 target thumbv7em-none-eabihf with MINIMAL: release compilation PASS (not hardware execution).
 - Clippy with warnings as errors, format check, native release build and empty normal dependency list PASS.
 
-No timing or physical throughput claims. Hosted CI checks the same tests independently.
+No timing or physical throughput claims for the parity suite. Hosted CI checks the same tests independently.
+
+## Optional alloc extension (issue #15)
+
+The feature matrix runs seven parity tests in each of five profiles without
+alloc and eighteen tests per profile with alloc (seven parity, eight runtime,
+two injected allocation failure, one arithmetic overflow). ARM64 QEMU repeats
+both FULL modes; Cortex-M4 compiles both MINIMAL release libraries. The test
+allocator is test-only and deliberately returns null for allocation/growth.
+The runtime rejects over-budget or invalid requests without modifying retained
+logical state. See [design](ALLOC.md) and [benchmark methodology](benchmarks/README.md).

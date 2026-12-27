@@ -1,9 +1,9 @@
 name: Native Rust CI
 on:
   push:
-    branches: [rust]
+    branches: [rust, rust-alloc]
   pull_request:
-    branches: [rust]
+    branches: [rust, rust-alloc]
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,3 +27,4 @@ jobs:
       - uses: actions/checkout@v4
       - run: rustup target add thumbv7em-none-eabihf
       - run: cargo build --locked --release --target thumbv7em-none-eabihf --features profile-minimal
+      - run: cargo build --locked --release --target thumbv7em-none-eabihf --features profile-minimal,alloc

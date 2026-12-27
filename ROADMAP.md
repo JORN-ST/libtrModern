@@ -8,7 +8,8 @@
 - [x] Reject invalid XML controls and add regression coverage.
 
 ## 0.3 — protocol and state
-- [ ] Define a safe runtime store for writable model values (bounded embedded and optional std variants).
+- [x] Optional no_std + alloc bounded value store, FIFO and ID correlation (issue #15, rust-alloc branch).
+- [ ] Evaluate caller-supplied fixed-capacity runtime store for heapless systems and measurement-driven optimization.
 - [ ] Extend the codec to complete supported CWMP request/response semantics and explicit session-state validation.
 - [ ] Add robust XML namespace/type semantics as a versioned behavior change.
 - [ ] Portable seeded fuzzing/property tests and corpus tracking.

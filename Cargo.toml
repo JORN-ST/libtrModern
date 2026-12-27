@@ -11,6 +11,7 @@ path = "src/lib.rs"
 
 [features]
 default = []
+alloc = []
 profile-minimal = []
 profile-gpon = []
 profile-router = []
@@ -26,3 +27,7 @@ sha2 = "0.10"
 opt-level = "s"
 lto = true
 codegen-units = 1
+
+[[example]]
+name = "alloc_compare"
+required-features = ["alloc"]

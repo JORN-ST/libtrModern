@@ -12,6 +12,13 @@ A bounded local-name SOAP parser and escaped InformResponse generator. The parse
 
 The runtime adds one intentional stricter rule versus the C snapshot: XML-illegal ASCII controls below 0x20, except TAB/LF/CR, are rejected anywhere in the input, including comments and IDs. See issue #14 and differential fixture. The writer validates ID limits and escapes output, requiring space for the terminating NUL.
 
+## Optional runtime allocation
+
+The additive, opt-in `alloc` feature adds bounded owned data values, RPC FIFO
+and correlation state. The same compact static model and caller-buffer codec
+are shared with the heapless baseline. See [design, budget semantics, API and
+trade-offs](ALLOC.md).
+
 ## Portability boundaries
 
 The library is no_std, runtime dependency-free, and statically links through Cargo. SHA-256 is only a build-host and test dependency. The ARM64 Linux musl test harness links std and runs in QEMU; the Cortex-M4 build only compiles the minimal model and codec. No namespace URI validation, general XML/DTD parser, complete CWMP session, SQLite backup, protocol conformance or real ONT hardware support is implied.

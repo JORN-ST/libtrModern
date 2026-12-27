@@ -2,11 +2,15 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 cargo fmt --check
-cargo clippy --locked --all-targets -- -D warnings
-cargo test --locked -- --nocapture
-for profile in minimal gpon router wifi; do
-    echo "PROFILE $profile"
-    cargo test --locked --features "profile-$profile" --test parity
+for feature in "" alloc; do
+    echo "FULL feature=${feature:-heapless}"
+    cargo clippy --locked --all-targets --features "$feature" -- -D warnings
+    cargo test --locked --features "$feature" -- --nocapture
+    cargo build --locked --release --features "$feature"
+    for profile in minimal gpon router wifi; do
+        features="profile-$profile${feature:+,$feature}"
+        echo "PROFILE $features"
+        cargo test --locked --features "$features"
+    done
+    cargo tree --locked -e normal --features "$feature"
 done
-cargo build --locked --release
-cargo tree --locked -e normal

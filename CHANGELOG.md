@@ -1,5 +1,13 @@
 # Changelog — Rust branch
 
+## Unreleased — optional allocation (issue #15)
+- New `rust-alloc` branch with additive `alloc` Cargo feature (disabled by default).
+- Bounded sparse value store with access checks, owned RPC FIFO and ID correlation.
+- Checked arithmetic and fallible allocation; no production unsafe code or std dependency.
+- Preserve static model and borrowed codec, verify all profiles in both modes.
+- Test real allocation failure, rollback, access, capacity, FIFO, session reset and repeated operation; expand ARM64 QEMU and Cortex-M4 build matrix.
+- Add benchmark example, SVG plotting script and detailed allocation architecture, including memory budget limitations.
+
 ## 0.2.1 — native Rust port (2026-12-27)
 - Dedicated Rust branch, keeping C11 and C++23 branches and integration main unchanged.
 - Pure Rust no_std runtime, no unsafe, no C/C++ FFI, no runtime dependencies.

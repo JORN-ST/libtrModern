@@ -8,6 +8,11 @@ Modern TR-069/TR-181 library in C11 and C++23.
 - Full TR-181 Device:2.14 model generated from Broadband Forum XML:
   3832 parameters, 471 objects, one 30,656-byte descriptor table and a 181,817-byte path pool.
 - Generators: Python reference and Rust production, golden test in CI.
+- Codec v1: shared allocation-free C parser and C++23 wrapper with borrowed parameter names.
+- Backup: SQLite 3.55.0, schema v1. Version 0.2.1, codec 1.
+- Tests: CTest + Unity, GCC/Clang, ASan and UBSan. Run `bash scripts/ci.sh`.
+- [Project guide](docs/PROJECT.md) and [roadmap](ROADMAP.md).
+
 ## Branches and path lookup
 
 [main](https://github.com/JORN-ST/libtrModern/tree/main) integrates both APIs.
@@ -20,11 +25,6 @@ Use a fresh build directory per branch. Set `-DTRM_CPP=OFF` for a C-only toolcha
 
 ![TR-181 lookup speedup on Android](bench/mobile/speedup.svg)
 
-- Codec v1: shared allocation-free C parser and C++23 wrapper with borrowed parameter names.
-- Backup: SQLite 3.55.0, schema v1. Version 0.2.0, codec 1.
-- Tests: CTest + Unity, GCC/Clang, ASan and UBSan. Run `bash scripts/ci.sh`.
-- [Project guide](docs/PROJECT.md) and [roadmap](ROADMAP.md).
-
 ## Embedded Linux
 
 [Profiles, model subsets, stack budgets and benchmarks (PL)](docs/embedded.md) · [Embedded CI](https://github.com/JORN-ST/libtrModern/actions/workflows/embedded.yml)
@@ -32,7 +32,7 @@ Use a fresh build directory per branch. Set `-DTRM_CPP=OFF` for a C-only toolcha
 Use `cmake --preset Release` for the hardened Linux baseline. Plain CMake
 keeps SDK policy. For ONT builds compare EmbeddedSize with Release on the target.
 
-## Model ABI change (unreleased)
+## Model ABI change in 0.2.1
 
 Rebuild all consumers. Use `trm_param_path(i)` and `trm_param_type(i)` in C.
 C++ `kParams[i]` returns a view by value and requires linking the C model.

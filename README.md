@@ -8,6 +8,18 @@ Modern TR-069/TR-181 library in C11 and C++23.
 - Full TR-181 Device:2.14 model generated from Broadband Forum XML:
   3832 parameters, 471 objects, one 30,656-byte descriptor table and a 181,817-byte path pool.
 - Generators: Python reference and Rust production, golden test in CI.
+## Branches and path lookup
+
+[main](https://github.com/JORN-ST/libtrModern/tree/main) integrates both APIs.
+[c](https://github.com/JORN-ST/libtrModern/tree/c) defaults to C11 only.
+[cpp](https://github.com/JORN-ST/libtrModern/tree/cpp) builds the C++23 wrappers over the C core.
+Use a fresh build directory per branch. Set `-DTRM_CPP=OFF` for a C-only toolchain.
+
+[Motorola ARMv7 benchmark, API and raw samples](bench/mobile/README.md) ·
+[Performance CI](https://github.com/JORN-ST/libtrModern/actions/workflows/performance.yml)
+
+![TR-181 lookup speedup on Android](bench/mobile/speedup.svg)
+
 - Codec v1: shared allocation-free C parser and C++23 wrapper with borrowed parameter names.
 - Backup: SQLite 3.55.0, schema v1. Version 0.2.0, codec 1.
 - Tests: CTest + Unity, GCC/Clang, ASan and UBSan. Run `bash scripts/ci.sh`.

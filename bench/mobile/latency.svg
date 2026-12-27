@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 590" font-family="Arial,sans-serif">
+<title>Time to parse and resolve 256 names</title>
+<rect x="0" y="0" width="960.00" height="590" rx="4" fill="#f7fafc"/>
+<text x="35" y="40" text-anchor="start" font-size="16" font-weight="700" fill="#007d70">LIBTRMODERN    /    TR-181     •     MOTO E15    /    ARMv7</text>
+<text x="35" y="86" text-anchor="start" font-size="33" font-weight="700" fill="#172b44">Time to parse and resolve 256 names</text>
+<rect x="36" y="114" width="20.00" height="14" rx="4" fill="#64748b"/>
+<text x="65" y="127" text-anchor="start" font-size="17" font-weight="500" fill="#172b44">Linear scan</text>
+<rect x="266" y="114" width="20.00" height="14" rx="4" fill="#5756bc"/>
+<text x="295" y="127" text-anchor="start" font-size="17" font-weight="500" fill="#172b44">Index • 7,664 B</text>
+<rect x="496" y="114" width="20.00" height="14" rx="4" fill="#007d70"/>
+<text x="525" y="127" text-anchor="start" font-size="17" font-weight="500" fill="#172b44">Direct • 0 extra B</text>
+<text x="920" y="127" text-anchor="end" font-size="17" font-weight="500" fill="#172b44">Median / P95 (µs)</text>
+<text x="35" y="193" text-anchor="start" font-size="26" font-weight="700" fill="#172b44">1</text>
+<text x="35" y="216" text-anchor="start" font-size="15" font-weight="500" fill="#172b44">per RPC</text>
+<rect x="132" y="159" width="590.86" height="16" rx="4" fill="#dae3ed"/>
+<rect x="132" y="159" width="481.23" height="16" rx="4" fill="#64748b"/>
+<text x="920" y="173" text-anchor="end" font-size="17" font-weight="500" fill="#172b44">2,734.3 / 3,357.2</text>
+<rect x="132" y="184" width="159.77" height="16" rx="4" fill="#dae3ed"/>
+<rect x="132" y="184" width="128.01" height="16" rx="4" fill="#5756bc"/>
+<text x="920" y="198" text-anchor="end" font-size="17" font-weight="500" fill="#172b44">727.3 / 907.8</text>
+<rect x="132" y="209" width="125.00" height="16" rx="4" fill="#dae3ed"/>
+<rect x="132" y="209" width="101.57" height="16" rx="4" fill="#007d70"/>
+<text x="920" y="223" text-anchor="end" font-size="17" font-weight="500" fill="#172b44">577.1 / 710.2</text>
+<text x="35" y="289" text-anchor="start" font-size="26" font-weight="700" fill="#172b44">8</text>
+<text x="35" y="312" text-anchor="start" font-size="15" font-weight="500" fill="#172b44">per RPC</text>
+<rect x="132" y="255" width="526.12" height="16" rx="4" fill="#dae3ed"/>
+<rect x="132" y="255" width="446.82" height="16" rx="4" fill="#64748b"/>
+<text x="920" y="269" text-anchor="end" font-size="17" font-weight="500" fill="#172b44">2,538.7 / 2,989.3</text>
+<rect x="132" y="280" width="100.08" height="16" rx="4" fill="#dae3ed"/>
+<rect x="132" y="280" width="76.42" height="16" rx="4" fill="#5756bc"/>
+<text x="920" y="294" text-anchor="end" font-size="17" font-weight="500" fill="#172b44">434.2 / 568.6</text>
+<rect x="132" y="305" width="79.32" height="16" rx="4" fill="#dae3ed"/>
+<rect x="132" y="305" width="58.32" height="16" rx="4" fill="#007d70"/>
+<text x="920" y="319" text-anchor="end" font-size="17" font-weight="500" fill="#172b44">331.4 / 450.7</text>
+<text x="35" y="385" text-anchor="start" font-size="26" font-weight="700" fill="#172b44">32</text>
+<text x="35" y="408" text-anchor="start" font-size="15" font-weight="500" fill="#172b44">per RPC</text>
+<rect x="132" y="351" width="576.41" height="16" rx="4" fill="#dae3ed"/>
+<rect x="132" y="351" width="438.06" height="16" rx="4" fill="#64748b"/>
+<text x="920" y="365" text-anchor="end" font-size="17" font-weight="500" fill="#172b44">2,489.0 / 3,275.1</text>
+<rect x="132" y="376" width="91.26" height="16" rx="4" fill="#dae3ed"/>
+<rect x="132" y="376" width="68.71" height="16" rx="4" fill="#5756bc"/>
+<text x="920" y="390" text-anchor="end" font-size="17" font-weight="500" fill="#172b44">390.4 / 518.5</text>
+<rect x="132" y="401" width="63.74" height="16" rx="4" fill="#dae3ed"/>
+<rect x="132" y="401" width="53.23" height="16" rx="4" fill="#007d70"/>
+<text x="920" y="415" text-anchor="end" font-size="17" font-weight="500" fill="#172b44">302.4 / 362.2</text>
+<text x="35" y="481" text-anchor="start" font-size="26" font-weight="700" fill="#172b44">64</text>
+<text x="35" y="504" text-anchor="start" font-size="15" font-weight="500" fill="#172b44">per RPC</text>
+<rect x="132" y="447" width="534.21" height="16" rx="4" fill="#dae3ed"/>
+<rect x="132" y="447" width="432.72" height="16" rx="4" fill="#64748b"/>
+<text x="920" y="461" text-anchor="end" font-size="17" font-weight="500" fill="#172b44">2,458.6 / 3,035.3</text>
+<rect x="132" y="472" width="79.34" height="16" rx="4" fill="#dae3ed"/>
+<rect x="132" y="472" width="67.36" height="16" rx="4" fill="#5756bc"/>
+<text x="920" y="486" text-anchor="end" font-size="17" font-weight="500" fill="#172b44">382.7 / 450.8</text>
+<rect x="132" y="497" width="64.86" height="16" rx="4" fill="#dae3ed"/>
+<rect x="132" y="497" width="52.04" height="16" rx="4" fill="#007d70"/>
+<text x="920" y="511" text-anchor="end" font-size="17" font-weight="500" fill="#172b44">295.7 / 368.5</text>
+<text x="35" y="565" text-anchor="start" font-size="16" font-weight="500" fill="#172b44">120 samples per configuration   •   3,832 paths   •   Local XML parsing + lookup, no network</text>
+</svg>

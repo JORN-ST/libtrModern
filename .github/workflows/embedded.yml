@@ -18,6 +18,7 @@ jobs:
         run: |
           opts=()
           case "$PROFILE" in
+            ThreadSanitizer) opts+=(-DTRM_CPP=ON) ;;
             Release) opts+=(-DTRM_FORTIFY=3 -DBUILD_SHARED_LIBS=ON) ;;
             EmbeddedSize) opts+=(-DTRM_MODEL=GPON -DTRM_LEAN_CPP=ON) ;;
             EmbeddedMinimal) opts+=(-DTRM_MODEL=MINIMAL -DTRMODERN_WITH_SQLITE=OFF) ;;

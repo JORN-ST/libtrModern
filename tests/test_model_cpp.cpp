@@ -1,9 +1,12 @@
+#include "libtrModern/lookup.hpp"
 #include "libtrModern/model_generated.hpp"
 #include "libtrModern/model_generated.h"
 #include <cassert>
 #include <cstring>
 #include <iostream>
 int main() {
+    assert(trmodern::find_param({}) == SIZE_MAX);
+    for (size_t i = 0; i < TRM_PARAM_COUNT; ++i) assert(trmodern::find_param(trmodern::kParams[i].path) == i);
     static_assert(trmodern::kParams.size() == EXPECTED_COUNT);
     assert((int)trmodern::kParams.size() == TRM_PARAM_COUNT);
     for (size_t i = 0; i < trmodern::kParams.size(); i++) {

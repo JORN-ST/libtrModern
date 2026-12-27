@@ -1,0 +1,24 @@
+name: Lookup performance
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  lookup:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        api: [c, cpp]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate lookup and measure both algorithms
+        run: |
+          set -o pipefail
+          { uname -m; cc --version; c++ --version; lscpu; } > environment.txt
+          bash bench/mobile/perf.sh ${{ matrix.api }} | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lookup-${{ matrix.api }}
+          path: |
+            environment.txt
+            ${{ matrix.api }}.txt

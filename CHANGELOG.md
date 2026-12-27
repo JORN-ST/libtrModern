@@ -7,6 +7,7 @@
 - Preserve static model and borrowed codec, verify all profiles in both modes.
 - Test real allocation failure, rollback, access, capacity, FIFO, session reset and repeated operation; expand ARM64 QEMU and Cortex-M4 build matrix.
 - Add benchmark example, SVG plotting script and detailed allocation architecture, including memory budget limitations.
+- Publish physical Linux CSV and comparison charts; generate benchmark artifacts in GitHub CI.
 
 ## 0.2.1 — native Rust port (2026-12-27)
 - Dedicated Rust branch, keeping C11 and C++23 branches and integration main unchanged.

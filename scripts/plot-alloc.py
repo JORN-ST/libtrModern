@@ -37,6 +37,7 @@ def panel(x,y,length,memory):
     vals=[float(r[k]) for r in data for k in (fk,ak)]
     maximum=max(vals)*1.12
     if memory: maximum=12000
+    else: maximum=max(float(r[k]) for r in rows if r["fixed_ns"] for k in ("fixed_ns", "alloc_ns"))*1.12
     left,top,w,h=x+74,y+62,435,188
     for i in range(5):
         val=maximum*i/4
@@ -53,7 +54,7 @@ def panel(x,y,length,memory):
         p.append('<polyline fill="none" stroke="'+color+'" stroke-width="3.5" stroke-linejoin="round" points="'+' '.join(f"{a:.2f},{b:.2f}" for a,b in coords)+'"/>')
         for xx,yy in coords:
             p.append(f'<circle cx="{xx:.2f}" cy="{yy:.2f}" r="5" fill="{color}" stroke="#142136" stroke-width="1.5"/>')
-    txt(left+w/2,y+295,"Resident entries (capacity = 64)",13,anchor="middle")
+    txt(left+w/2,y+295,"Resident entries (categories; capacity 64)",13,anchor="middle")
 panel(48,146,16,True); panel(608,146,128,True)
 panel(48,470,16,False); panel(608,470,128,False)
 txt(48,812,"Memory = inline struct + reserved capacities; excludes allocator overhead and transient copies.",14)

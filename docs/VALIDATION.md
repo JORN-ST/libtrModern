@@ -35,3 +35,7 @@ both FULL modes; Cortex-M4 compiles both MINIMAL release libraries. The test
 allocator is test-only and deliberately returns null for allocation/growth.
 The runtime rejects over-budget or invalid requests without modifying retained
 logical state. See [design](ALLOC.md) and [benchmark methodology](benchmarks/README.md).
+
+Independent physical x86-64 Linux verification of issue #15: 125/125 test
+functions, including native Clippy, formatting and release builds. See
+[measured memory/latency and raw CSV](benchmarks/README.md).

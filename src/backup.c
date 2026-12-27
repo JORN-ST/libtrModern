@@ -5,6 +5,8 @@
 #include "libtrModern/model_generated.h"
 #include "libtrModern/version.h"
 #include "sqlite3.h"
+#define TRM_STR_IMPL(n) #n
+#define TRM_STR(n) TRM_STR_IMPL(n)
 int trm_backup_save(const char* db_path) {
   sqlite3* db = NULL;
   if (sqlite3_open(db_path, &db) != SQLITE_OK) return -1;
@@ -33,8 +35,8 @@ int trm_backup_save(const char* db_path) {
   sqlite3_finalize(st);
   sqlite3_exec(db,
                "INSERT OR REPLACE INTO meta(k,v) "
-               "VALUES('param_count','3832'),('schema_version','1'),('codec_version','1'),('model_"
-               "version','Device:2.14'),('lib_version','0.2.0'); COMMIT;",
+               "VALUES('param_count','" TRM_STR(TRM_PARAM_COUNT) "'),('schema_version','1'),('codec_version','1'),('model_"
+               "version','Device:2.14'),('lib_version','" TRMODERN_VERSION "'); COMMIT;",
                NULL, NULL, &err);
   sqlite3_close(db);
   return 0;

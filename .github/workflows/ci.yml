@@ -1,114 +1,29 @@
-name: CI
-on: [push, pull_request]
+name: Native Rust CI
+on:
+  push:
+    branches: [rust]
+  pull_request:
+    branches: [rust]
+  workflow_dispatch:
+permissions:
+  contents: read
 jobs:
-  build:
-    strategy:
-      matrix:
-        os: [ubuntu-latest]
-        compiler: [gcc, clang]
-        config: [Debug, Release]
-    runs-on: ${{ matrix.os }}
+  native:
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Install tools
-        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build g++ clang python3
-      - name: Build and test
-        run: |
-          if [[ "${{ matrix.compiler }}" == clang ]]; then
-            export CC=clang CXX=clang++
-          else
-            export CC=gcc CXX=g++
-          fi
-          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=${{ matrix.config }}
-          cmake --build build
-          cd build && ctest --output-on-failure
-  generators:
-    runs-on: ubuntu-latest
+      - run: rustup component add rustfmt clippy
+      - run: bash scripts/rust-ci.sh
+  aarch64-qemu:
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
-      - name: Generator golden test
-        run: bash scripts/ci.sh --generators-only
-  docs:
-    runs-on: ubuntu-latest
+      - run: sudo apt-get update && sudo apt-get install -y qemu-user
+      - run: rustup target add aarch64-unknown-linux-musl
+      - run: bash scripts/test-aarch64.sh
+  cortex-m4-compile:
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y doxygen
-      - run: doxygen Doxyfile
-      - uses: actions/upload-artifact@v4
-        with: { name: doxygen-html, path: docs/doxygen/html }
-  format:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y clang-format
-      - run: find include src -name '*.c' -o -name '*.h' -o -name '*.cpp' -o -name '*.hpp' | grep -v model_generated | grep -v sqlite | xargs clang-format --dry-run --Werror
-  sanitizers:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y cmake ninja-build g++ clang
-      - run: |
-          cmake -S . -B build-san -G Ninja -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-sanitize-recover=all" -DCMAKE_C_FLAGS="-fsanitize=address,undefined -fno-sanitize-recover=all"
-          cmake --build build-san
-          cd build-san && ctest --output-on-failure
-  cross:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - {target: mipsel-linux-gnu, libc: mipsel}
-          - {target: arm-linux-gnueabihf, libc: armhf}
-          - {target: aarch64-linux-gnu, libc: arm64}
-    runs-on: ubuntu-latest
-    container: debian:bookworm-slim
-    steps:
-      - name: Install cross compiler, sysroot and QEMU
-        run: |
-          apt-get update
-          apt-get install -y --no-install-recommends git ca-certificates cmake ninja-build qemu-user \
-            gcc-${{ matrix.target }} g++-${{ matrix.target }} libc6-dev-${{ matrix.libc }}-cross
-      - uses: actions/checkout@v4
-      - name: Build libraries and run CTest under QEMU
-        run: bash scripts/cross-test.sh ${{ matrix.target }}
-      - uses: actions/upload-artifact@v4
-        with:
-          name: libtrModern-${{ matrix.target }}-debug
-          path: |
-            build-${{ matrix.target }}/lib*.a
-            build-${{ matrix.target }}/Testing/Temporary/LastTest.log
-          if-no-files-found: error
-  coverage:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y cmake ninja-build g++ gcovr
-      - run: |
-          cmake -S . -B build-cov -G Ninja -DCMAKE_CXX_FLAGS="--coverage" -DCMAKE_C_FLAGS="--coverage"
-          cmake --build build-cov && cd build-cov && ctest
-          gcovr -r .. --xml -o coverage.xml
-      - uses: actions/upload-artifact@v4
-        with: { name: coverage, path: build-cov/coverage.xml }
-  tidy:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y clang-tidy cmake ninja-build
-      - run: cmake -S . -B build -G Ninja -DCMAKE_EXPORT_COMPILE_COMMANDS=ON && clang-tidy -p build src/codec.c
-  fuzz:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build
-      - run: |
-          clang -Iinclude -fsanitize=fuzzer,address,undefined -fno-sanitize-recover=all src/codec.c tests/fuzz_codec.c -o fuzz-codec
-          mkdir corpus
-          echo '<Envelope><Body><Inform/></Body></Envelope>' > corpus/inform
-          ./fuzz-codec -runs=10000 corpus
-  benchmark:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y cmake ninja-build g++
-      - run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build && ./build/bench_session
+      - run: rustup target add thumbv7em-none-eabihf
+      - run: cargo build --locked --release --target thumbv7em-none-eabihf --features profile-minimal

@@ -1,2 +1,0 @@
-#include "libtrModern/trmodern.h"
-const char *trmodern_version(void) { return "0.1.0-dev"; }

@@ -1,5 +1,0 @@
-# ninja log v7
-1	15	1798295933109653650	CMakeFiles/trmodern.dir/src/trmodern.c.o	5e349574b7be2606
-1	17	1798295933114742050	CMakeFiles/test_smoke.dir/tests/test_smoke.c.o	58c68619c08dbdb3
-15	83	1798295933128747653	libtrmodern.a	91302462551c5219
-83	98	1798295933193653663	test_smoke	2bf3e3df413a66d9

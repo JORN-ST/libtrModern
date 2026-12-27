@@ -1,2 +1,0 @@
-#include "libcwmp/cwmp.h"
-const char *cwmp_version(void) { return "0.1.0-dev"; }

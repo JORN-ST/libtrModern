@@ -1,0 +1,28 @@
+[package]
+name = "libtrmodern"
+version = "0.2.1"
+edition = "2024"
+license = "PolyForm-Noncommercial-1.0.0"
+description = "Native Rust compact TR-181 model and bounded CWMP codec"
+build = "build.rs"
+
+[lib]
+path = "src/lib.rs"
+
+[features]
+default = []
+profile-minimal = []
+profile-gpon = []
+profile-router = []
+profile-wifi = []
+
+[build-dependencies]
+sha2 = "0.10"
+
+[dev-dependencies]
+sha2 = "0.10"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1

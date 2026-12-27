@@ -1,4 +1,4 @@
-# libtrModern
+# libtrModern · cpp
 
 ![C](https://img.shields.io/badge/C-11-blue) ![C++](https://img.shields.io/badge/C%2B%2B-23-blue) ![CMake](https://img.shields.io/badge/CMake-Ninja-green) ![SQLite](https://img.shields.io/badge/SQLite-3.55-lightgrey) ![Rust](https://img.shields.io/badge/Rust-generator-orange) ![Python](https://img.shields.io/badge/Python-generator-yellow) ![License](https://img.shields.io/badge/License-PolyForm%20Noncommercial-red)
 

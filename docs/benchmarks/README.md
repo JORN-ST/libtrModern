@@ -1,5 +1,7 @@
 # Static vs alloc: measured storage trade-offs
 
+**Later optimization:** [allocation reuse before/after benchmark (issue #21)](OPTIMIZATION.md). The measurements below are the original issue #15 baseline.
+
 ![Measured fixed-capacity vs alloc memory and latency](physical-x86_64.svg)
 
 **Source:** physical x86-64 PC, Intel Core i5 M 580 @ 2.67 GHz, two cores/four

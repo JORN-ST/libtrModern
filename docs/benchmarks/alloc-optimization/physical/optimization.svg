@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="840" viewBox="0 0 1200 840" role="img" aria-labelledby="title description">
+<title id="title">libtrModern allocation reuse benchmark</title>
+<desc id="description">Before and after update and lookup latency and speedup for sixteen and 128-byte values, using a fixed-capacity reference.</desc>
+<rect x="0" y="0" width="1200" height="840" rx="0" fill="#0b1220"/>
+<text x="45" y="50" font-family="system-ui, sans-serif" font-size="35" text-anchor="start" font-weight="700" fill="#f8fafc">libtrModern  |  ALLOCATION REUSE</text>
+<text x="45" y="81" font-family="system-ui, sans-serif" font-size="17" text-anchor="start" font-weight="400" fill="#cbd5e1">Physical Intel Core i5 M 580 | Linux x86-64 | Rust 1.101.0</text>
+<rect x="45" y="101" width="16" height="16" rx="4" fill="#fb923c"/>
+<text x="68" y="115" font-family="system-ui, sans-serif" font-size="15" text-anchor="start" font-weight="400" fill="#cbd5e1">Alloc before</text>
+<rect x="305" y="101" width="16" height="16" rx="4" fill="#38bdf8"/>
+<text x="328" y="115" font-family="system-ui, sans-serif" font-size="15" text-anchor="start" font-weight="400" fill="#cbd5e1">Alloc after</text>
+<rect x="565" y="101" width="16" height="16" rx="4" fill="#a3e635"/>
+<text x="588" y="115" font-family="system-ui, sans-serif" font-size="15" text-anchor="start" font-weight="400" fill="#cbd5e1">Fixed reference</text>
+<rect x="45" y="140" width="542" height="310" rx="16" fill="#142136"/>
+<text x="67" y="174" font-family="system-ui, sans-serif" font-size="20" text-anchor="start" font-weight="700" fill="#f8fafc">16-byte values  ·  Update + lookup latency</text>
+<line x1="115" y1="387.0" x2="553" y2="387.0" stroke="#334155" stroke-width="1"/>
+<text x="105" y="391.0" font-family="system-ui, sans-serif" font-size="12" text-anchor="end" font-weight="400" fill="#cbd5e1">0</text>
+<line x1="115" y1="340.75" x2="553" y2="340.75" stroke="#334155" stroke-width="1"/>
+<text x="105" y="344.75" font-family="system-ui, sans-serif" font-size="12" text-anchor="end" font-weight="400" fill="#cbd5e1">29</text>
+<line x1="115" y1="294.5" x2="553" y2="294.5" stroke="#334155" stroke-width="1"/>
+<text x="105" y="298.5" font-family="system-ui, sans-serif" font-size="12" text-anchor="end" font-weight="400" fill="#cbd5e1">59</text>
+<line x1="115" y1="248.25" x2="553" y2="248.25" stroke="#334155" stroke-width="1"/>
+<text x="105" y="252.25" font-family="system-ui, sans-serif" font-size="12" text-anchor="end" font-weight="400" fill="#cbd5e1">88</text>
+<line x1="115" y1="202.0" x2="553" y2="202.0" stroke="#334155" stroke-width="1"/>
+<text x="105" y="206.0" font-family="system-ui, sans-serif" font-size="12" text-anchor="end" font-weight="400" fill="#cbd5e1">118</text>
+<text x="115.0" y="409" font-family="system-ui, sans-serif" font-size="12" text-anchor="middle" font-weight="400" fill="#cbd5e1">1</text>
+<text x="224.5" y="409" font-family="system-ui, sans-serif" font-size="12" text-anchor="middle" font-weight="400" fill="#cbd5e1">8</text>
+<text x="334.0" y="409" font-family="system-ui, sans-serif" font-size="12" text-anchor="middle" font-weight="400" fill="#cbd5e1">16</text>
+<text x="443.5" y="409" font-family="system-ui, sans-serif" font-size="12" text-anchor="middle" font-weight="400" fill="#cbd5e1">32</text>
+<text x="553.0" y="409" font-family="system-ui, sans-serif" font-size="12" text-anchor="middle" font-weight="400" fill="#cbd5e1">64</text>
+<polyline fill="none" stroke="#fb923c" stroke-width="3" points="115.00,277.31 224.50,263.40 334.00,250.99 443.50,240.84 553.00,228.34"/>
+<circle cx="115.00" cy="277.31" r="4.5" fill="#fb923c"/>
+<circle cx="224.50" cy="263.40" r="4.5" fill="#fb923c"/>
+<circle cx="334.00" cy="250.99" r="4.5" fill="#fb923c"/>
+<circle cx="443.50" cy="240.84" r="4.5" fill="#fb923c"/>
+<circle cx="553.00" cy="228.34" r="4.5" fill="#fb923c"/>
+<polyline fill="none" stroke="#38bdf8" stroke-width="3" points="115.00,329.83 224.50,303.28 334.00,291.13 443.50,278.74 553.00,263.52"/>
+<circle cx="115.00" cy="329.83" r="4.5" fill="#38bdf8"/>
+<circle cx="224.50" cy="303.28" r="4.5" fill="#38bdf8"/>
+<circle cx="334.00" cy="291.13" r="4.5" fill="#38bdf8"/>
+<circle cx="443.50" cy="278.74" r="4.5" fill="#38bdf8"/>
+<circle cx="553.00" cy="263.52" r="4.5" fill="#38bdf8"/>
+<polyline fill="none" stroke="#a3e635" stroke-width="3" points="115.00,344.17 224.50,317.36 334.00,305.43 443.50,293.89 553.00,279.96"/>
+<circle cx="115.00" cy="344.17" r="4.5" fill="#a3e635"/>
+<circle cx="224.50" cy="317.36" r="4.5" fill="#a3e635"/>
+<circle cx="334.00" cy="305.43" r="4.5" fill="#a3e635"/>
+<circle cx="443.50" cy="293.89" r="4.5" fill="#a3e635"/>
+<circle cx="553.00" cy="279.96" r="4.5" fill="#a3e635"/>
+<text x="59" y="200" font-family="system-ui, sans-serif" font-size="12" text-anchor="start" font-weight="400" fill="#cbd5e1">ns</text>
+<text x="334.0" y="432" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400" fill="#cbd5e1">Resident values (categorical)</text>
+<rect x="608" y="140" width="542" height="310" rx="16" fill="#142136"/>
+<text x="630" y="174" font-family="system-ui, sans-serif" font-size="20" text-anchor="start" font-weight="700" fill="#f8fafc">128-byte values  ·  Update + lookup latency</text>
+<line x1="678" y1="387.0" x2="1116" y2="387.0" stroke="#334155" stroke-width="1"/>
+<text x="668" y="391.0" font-family="system-ui, sans-serif" font-size="12" text-anchor="end" font-weight="400" fill="#cbd5e1">0</text>
+<line x1="678" y1="340.75" x2="1116" y2="340.75" stroke="#334155" stroke-width="1"/>
+<text x="668" y="344.75" font-family="system-ui, sans-serif" font-size="12" text-anchor="end" font-weight="400" fill="#cbd5e1">29</text>
+<line x1="678" y1="294.5" x2="1116" y2="294.5" stroke="#334155" stroke-width="1"/>
+<text x="668" y="298.5" font-family="system-ui, sans-serif" font-size="12" text-anchor="end" font-weight="400" fill="#cbd5e1">59</text>
+<line x1="678" y1="248.25" x2="1116" y2="248.25" stroke="#334155" stroke-width="1"/>
+<text x="668" y="252.25" font-family="system-ui, sans-serif" font-size="12" text-anchor="end" font-weight="400" fill="#cbd5e1">88</text>
+<line x1="678" y1="202.0" x2="1116" y2="202.0" stroke="#334155" stroke-width="1"/>
+<text x="668" y="206.0" font-family="system-ui, sans-serif" font-size="12" text-anchor="end" font-weight="400" fill="#cbd5e1">118</text>
+<text x="678.0" y="409" font-family="system-ui, sans-serif" font-size="12" text-anchor="middle" font-weight="400" fill="#cbd5e1">1</text>
+<text x="787.5" y="409" font-family="system-ui, sans-serif" font-size="12" text-anchor="middle" font-weight="400" fill="#cbd5e1">8</text>
+<text x="897.0" y="409" font-family="system-ui, sans-serif" font-size="12" text-anchor="middle" font-weight="400" fill="#cbd5e1">16</text>
+<text x="1006.5" y="409" font-family="system-ui, sans-serif" font-size="12" text-anchor="middle" font-weight="400" fill="#cbd5e1">32</text>
+<text x="1116.0" y="409" font-family="system-ui, sans-serif" font-size="12" text-anchor="middle" font-weight="400" fill="#cbd5e1">64</text>
+<polyline fill="none" stroke="#fb923c" stroke-width="3" points="678.00,274.56 787.50,259.38 897.00,247.24 1006.50,236.55 1116.00,221.82"/>
+<circle cx="678.00" cy="274.56" r="4.5" fill="#fb923c"/>
+<circle cx="787.50" cy="259.38" r="4.5" fill="#fb923c"/>
+<circle cx="897.00" cy="247.24" r="4.5" fill="#fb923c"/>
+<circle cx="1006.50" cy="236.55" r="4.5" fill="#fb923c"/>
+<circle cx="1116.00" cy="221.82" r="4.5" fill="#fb923c"/>
+<polyline fill="none" stroke="#38bdf8" stroke-width="3" points="678.00,326.38 787.50,297.41 897.00,284.60 1006.50,274.04 1116.00,261.01"/>
+<circle cx="678.00" cy="326.38" r="4.5" fill="#38bdf8"/>
+<circle cx="787.50" cy="297.41" r="4.5" fill="#38bdf8"/>
+<circle cx="897.00" cy="284.60" r="4.5" fill="#38bdf8"/>
+<circle cx="1006.50" cy="274.04" r="4.5" fill="#38bdf8"/>
+<circle cx="1116.00" cy="261.01" r="4.5" fill="#38bdf8"/>
+<polyline fill="none" stroke="#a3e635" stroke-width="3" points="678.00,340.74 787.50,306.80 897.00,291.05 1006.50,282.95 1116.00,269.21"/>
+<circle cx="678.00" cy="340.74" r="4.5" fill="#a3e635"/>
+<circle cx="787.50" cy="306.80" r="4.5" fill="#a3e635"/>
+<circle cx="897.00" cy="291.05" r="4.5" fill="#a3e635"/>
+<circle cx="1006.50" cy="282.95" r="4.5" fill="#a3e635"/>
+<circle cx="1116.00" cy="269.21" r="4.5" fill="#a3e635"/>
+<text x="622" y="200" font-family="system-ui, sans-serif" font-size="12" text-anchor="start" font-weight="400" fill="#cbd5e1">ns</text>
+<text x="897.0" y="432" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400" fill="#cbd5e1">Resident values (categorical)</text>
+<rect x="45" y="466" width="542" height="310" rx="16" fill="#142136"/>
+<text x="67" y="500" font-family="system-ui, sans-serif" font-size="20" text-anchor="start" font-weight="700" fill="#f8fafc">16-byte values  ·  Speedup</text>
+<line x1="115" y1="713.0" x2="553" y2="713.0" stroke="#334155" stroke-width="1"/>
+<text x="105" y="717.0" font-family="system-ui, sans-serif" font-size="12" text-anchor="end" font-weight="400" fill="#cbd5e1">0.0×</text>
+<line x1="115" y1="666.75" x2="553" y2="666.75" stroke="#334155" stroke-width="1"/>
+<text x="105" y="670.75" font-family="system-ui, sans-serif" font-size="12" text-anchor="end" font-weight="400" fill="#cbd5e1">0.5×</text>
+<line x1="115" y1="620.5" x2="553" y2="620.5" stroke="#334155" stroke-width="1"/>
+<text x="105" y="624.5" font-family="system-ui, sans-serif" font-size="12" text-anchor="end" font-weight="400" fill="#cbd5e1">1.1×</text>
+<line x1="115" y1="574.25" x2="553" y2="574.25" stroke="#334155" stroke-width="1"/>
+<text x="105" y="578.25" font-family="system-ui, sans-serif" font-size="12" text-anchor="end" font-weight="400" fill="#cbd5e1">1.6×</text>
+<line x1="115" y1="528.0" x2="553" y2="528.0" stroke="#334155" stroke-width="1"/>
+<text x="105" y="532.0" font-family="system-ui, sans-serif" font-size="12" text-anchor="end" font-weight="400" fill="#cbd5e1">2.1×</text>
+<text x="115.0" y="735" font-family="system-ui, sans-serif" font-size="12" text-anchor="middle" font-weight="400" fill="#cbd5e1">1</text>
+<text x="224.5" y="735" font-family="system-ui, sans-serif" font-size="12" text-anchor="middle" font-weight="400" fill="#cbd5e1">8</text>
+<text x="334.0" y="735" font-family="system-ui, sans-serif" font-size="12" text-anchor="middle" font-weight="400" fill="#cbd5e1">16</text>
+<text x="443.5" y="735" font-family="system-ui, sans-serif" font-size="12" text-anchor="middle" font-weight="400" fill="#cbd5e1">32</text>
+<text x="553.0" y="735" font-family="system-ui, sans-serif" font-size="12" text-anchor="middle" font-weight="400" fill="#cbd5e1">64</text>
+<line x1="115" y1="626.9112047591748" x2="553" y2="626.9112047591748" stroke="#94a3b8" stroke-width="1.4"/>
+<rect x="94.0" y="547.8214285714286" width="42" height="165.17857142857142" rx="4" fill="#38bdf8"/>
+<text x="115.0" y="539.8214285714286" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="600" fill="#e2e8f0">1.92×</text>
+<rect x="203.5" y="585.8985027064456" width="42" height="127.10149729355442" rx="4" fill="#38bdf8"/>
+<text x="224.5" y="577.8985027064456" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="600" fill="#e2e8f0">1.48×</text>
+<rect x="313.0" y="590.8744350713653" width="42" height="122.12556492863472" rx="4" fill="#38bdf8"/>
+<text x="334.0" y="582.8744350713653" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="600" fill="#e2e8f0">1.42×</text>
+<rect x="422.5" y="596.7715175453618" width="42" height="116.22848245463818" rx="4" fill="#38bdf8"/>
+<text x="443.5" y="588.7715175453618" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="600" fill="#e2e8f0">1.35×</text>
+<rect x="532.0" y="602.3758981155396" width="42" height="110.62410188446044" rx="4" fill="#38bdf8"/>
+<text x="553.0" y="594.3758981155396" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="600" fill="#e2e8f0">1.28×</text>
+<text x="334.0" y="758" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400" fill="#cbd5e1">Resident values (categorical)</text>
+<rect x="608" y="466" width="542" height="310" rx="16" fill="#142136"/>
+<text x="630" y="500" font-family="system-ui, sans-serif" font-size="20" text-anchor="start" font-weight="700" fill="#f8fafc">128-byte values  ·  Speedup</text>
+<line x1="678" y1="713.0" x2="1116" y2="713.0" stroke="#334155" stroke-width="1"/>
+<text x="668" y="717.0" font-family="system-ui, sans-serif" font-size="12" text-anchor="end" font-weight="400" fill="#cbd5e1">0.0×</text>
+<line x1="678" y1="666.75" x2="1116" y2="666.75" stroke="#334155" stroke-width="1"/>
+<text x="668" y="670.75" font-family="system-ui, sans-serif" font-size="12" text-anchor="end" font-weight="400" fill="#cbd5e1">0.5×</text>
+<line x1="678" y1="620.5" x2="1116" y2="620.5" stroke="#334155" stroke-width="1"/>
+<text x="668" y="624.5" font-family="system-ui, sans-serif" font-size="12" text-anchor="end" font-weight="400" fill="#cbd5e1">1.1×</text>
+<line x1="678" y1="574.25" x2="1116" y2="574.25" stroke="#334155" stroke-width="1"/>
+<text x="668" y="578.25" font-family="system-ui, sans-serif" font-size="12" text-anchor="end" font-weight="400" fill="#cbd5e1">1.6×</text>
+<line x1="678" y1="528.0" x2="1116" y2="528.0" stroke="#334155" stroke-width="1"/>
+<text x="668" y="532.0" font-family="system-ui, sans-serif" font-size="12" text-anchor="end" font-weight="400" fill="#cbd5e1">2.1×</text>
+<text x="678.0" y="735" font-family="system-ui, sans-serif" font-size="12" text-anchor="middle" font-weight="400" fill="#cbd5e1">1</text>
+<text x="787.5" y="735" font-family="system-ui, sans-serif" font-size="12" text-anchor="middle" font-weight="400" fill="#cbd5e1">8</text>
+<text x="897.0" y="735" font-family="system-ui, sans-serif" font-size="12" text-anchor="middle" font-weight="400" fill="#cbd5e1">16</text>
+<text x="1006.5" y="735" font-family="system-ui, sans-serif" font-size="12" text-anchor="middle" font-weight="400" fill="#cbd5e1">32</text>
+<text x="1116.0" y="735" font-family="system-ui, sans-serif" font-size="12" text-anchor="middle" font-weight="400" fill="#cbd5e1">64</text>
+<line x1="678" y1="626.9112047591748" x2="1116" y2="626.9112047591748" stroke="#94a3b8" stroke-width="1.4"/>
+<rect x="657.0" y="553.3311114668414" width="42" height="159.6688885331586" rx="4" fill="#38bdf8"/>
+<text x="678.0" y="545.3311114668414" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="600" fill="#e2e8f0">1.85×</text>
+<rect x="766.5" y="590.3665111794444" width="42" height="122.63348882055558" rx="4" fill="#38bdf8"/>
+<text x="787.5" y="582.3665111794444" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="600" fill="#e2e8f0">1.42×</text>
+<rect x="876.0" y="595.5060122553217" width="42" height="117.49398774467831" rx="4" fill="#38bdf8"/>
+<text x="897.0" y="587.5060122553217" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="600" fill="#e2e8f0">1.36×</text>
+<rect x="985.5" y="598.3383336187449" width="42" height="114.66166638125517" rx="4" fill="#38bdf8"/>
+<text x="1006.5" y="590.3383336187449" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="600" fill="#e2e8f0">1.33×</text>
+<rect x="1095.0" y="600.128980559754" width="42" height="112.87101944024599" rx="4" fill="#38bdf8"/>
+<text x="1116.0" y="592.128980559754" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="600" fill="#e2e8f0">1.31×</text>
+<text x="897.0" y="758" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400" fill="#cbd5e1">Resident values (categorical)</text>
+<text x="45" y="807" font-family="system-ui, sans-serif" font-size="14" text-anchor="start" font-weight="400" fill="#cbd5e1">Each point: median of 3 runs, each 7 × 100,000 update/get pairs; same benchmark source.</text>
+<text x="45" y="828" font-family="system-ui, sans-serif" font-size="14" text-anchor="start" font-weight="400" fill="#cbd5e1">Speedup = baseline latency / optimized latency; no physical ONT/ARM performance claim.</text>
+</svg>

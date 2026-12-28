@@ -1,0 +1,15 @@
+before=220eaee86b088225a9b4add33c138c0a53b523a2
+after=01c09013e465ba9dbbae837f43eac394512e7425
+rustc 1.101.0 (4fe83d837 2026-12-22)
+binary: rustc
+commit-hash: 4fe83d837d4fb63f0c49e9bf5c74ea07cb8ced25
+commit-date: 2026-12-22
+host: x86_64-unknown-linux-gnu
+release: 1.101.0
+LLVM version: 23.1.8
+Linux 7.0.0-44-generic x86_64
+Architecture:                            x86_64
+CPU(s):                                  4
+Model name:                              Intel(R) Core(TM) i5 CPU       M 580  @ 2.67GHz
+Thread(s) per core:                      2
+Core(s) per socket:                      2

@@ -40,7 +40,7 @@ for n,l in sorted(grid,key=lambda x:(x[1],x[0])):
     row["latency_reduction_pct"]=round(100*(1-row["after_alloc_ns"]/row["before_alloc_ns"]),2) if n else ""
     summary.append(row)
 with (args.directory/"summary.csv").open("w",newline="") as stream:
-    writer=csv.DictWriter(stream,fieldnames=list(summary[0]))
+    writer=csv.DictWriter(stream,fieldnames=list(summary[0]),lineterminator="\n")
     writer.writeheader(); writer.writerows(summary)
 p=['<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="840" viewBox="0 0 1200 840" role="img" aria-labelledby="title description">',
    '<title id="title">libtrModern allocation reuse benchmark</title>',

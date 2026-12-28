@@ -45,3 +45,7 @@ updates within capacity, and non-mutating limit rejection; growth failure
 is also rechecked. The current matrix has 7 heapless and 20 alloc tests per
 profile (135 total native), and 27 FULL tests under ARM64 QEMU. The original
 issue #15 counts above describe its historical baseline.
+
+Confirmed physical Linux 135/135, vUbu 135/135, ARM64 QEMU 27/27; both
+Cortex-M4 MINIMAL library modes compile. See the [physical benchmark and
+CI evidence](benchmarks/OPTIMIZATION.md).

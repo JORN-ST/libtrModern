@@ -46,7 +46,7 @@ cargo test --locked --features alloc,profile-gpon
 cargo run --release --example alloc_compare --features alloc
 ```
 
-[Allocation architecture, usage and caveats](docs/ALLOC.md) · [Benchmark and graphs](docs/benchmarks/README.md)
+[Allocation architecture, usage and caveats](docs/ALLOC.md) · [Benchmark and graphs](docs/benchmarks/README.md) · [Allocation reuse performance](docs/benchmarks/OPTIMIZATION.md)
 
 ## Validation
 

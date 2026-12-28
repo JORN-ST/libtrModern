@@ -117,10 +117,22 @@ impl ValueStore {
         if position.is_err() && self.len() >= self.limits.max_entries {
             return Err(Error::EntryLimit);
         }
-        let value = owned_string(value)?;
         match position {
-            Ok(p) => self.values[p].1 = value,
+            Ok(p) => {
+                let current = &mut self.values[p].1;
+                // Reserve before clearing: a failed growth must preserve the value.
+                // If existing capacity suffices, neither reserve nor copying
+                // into that capacity needs another allocation.
+                if value.len() > current.capacity() {
+                    current
+                        .try_reserve_exact(value.len() - current.len())
+                        .map_err(|_| Error::AllocationFailed)?;
+                }
+                current.clear();
+                current.push_str(value);
+            }
             Err(p) => {
+                let value = owned_string(value)?;
                 self.values
                     .try_reserve_exact(1)
                     .map_err(|_| Error::AllocationFailed)?;

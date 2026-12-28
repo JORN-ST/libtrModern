@@ -9,6 +9,7 @@
 
 ## 0.3 — protocol and state
 - [x] Optional no_std + alloc bounded value store, FIFO and ID correlation (issue #15, rust-alloc branch).
+- [x] Reuse allocated String capacity for bounded value updates and measure before/after (issue #21).
 - [ ] Evaluate caller-supplied fixed-capacity runtime store for heapless systems and measurement-driven optimization.
 - [ ] Extend the codec to complete supported CWMP request/response semantics and explicit session-state validation.
 - [ ] Add robust XML namespace/type semantics as a versioned behavior change.

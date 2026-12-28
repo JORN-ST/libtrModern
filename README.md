@@ -38,7 +38,7 @@ assert_eq!(parsed.id(), b"42");
 ## Optional dynamic allocation (issue #15)
 
 The default remains heapless; `--features alloc` enables sparse, owned runtime state
-with configurable entry/item/payload limits and fallible allocation. Model and SOAP
+with configurable entry/item/payload limits and fallible allocation. Existing value buffers are reused when capacity suffices (issue #21). Model and SOAP
 codec remain static/borrowed. No `std` or external runtime dependencies.
 
 ```bash

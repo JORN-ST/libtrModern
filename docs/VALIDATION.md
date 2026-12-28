@@ -39,3 +39,9 @@ logical state. See [design](ALLOC.md) and [benchmark methodology](benchmarks/REA
 Independent physical x86-64 Linux verification of issue #15: 125/125 test
 functions, including native Clippy, formatting and release builds. See
 [measured memory/latency and raw CSV](benchmarks/README.md).
+
+Issue #21 adds two allocator-injection tests per alloc profile: zero-allocation
+updates within capacity, and non-mutating limit rejection; growth failure
+is also rechecked. The current matrix has 7 heapless and 20 alloc tests per
+profile (135 total native), and 27 FULL tests under ARM64 QEMU. The original
+issue #15 counts above describe its historical baseline.

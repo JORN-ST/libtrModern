@@ -1,5 +1,10 @@
 # Changelog — Rust branch
 
+## Unreleased — allocation reuse (issue #21)
+- Reuse owned String capacity on equal-sized, shorter and previously reserved updates; only grow with fallible reserve before mutating data.
+- Add actual allocator fault-injection tests for zero-allocation reuse, rollback on growth failure and budget rejection. Document retained capacity trade-off.
+- Compare baseline and optimized code on the same host with identical benchmark source.
+
 ## Unreleased — optional allocation (issue #15)
 - New `rust-alloc` branch with additive `alloc` Cargo feature (disabled by default).
 - Bounded sparse value store with access checks, owned RPC FIFO and ID correlation.

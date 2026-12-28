@@ -15,7 +15,7 @@ The runtime adds one intentional stricter rule versus the C snapshot: XML-illega
 ## Optional runtime allocation
 
 The additive, opt-in `alloc` feature adds bounded owned data values, RPC FIFO
-and correlation state. The same compact static model and caller-buffer codec
+and correlation state. Value updates reuse retained capacity and reserve growth fallibly before modifying old contents. The same compact static model and caller-buffer codec
 are shared with the heapless baseline. See [design, budget semantics, API and
 trade-offs](ALLOC.md).
 

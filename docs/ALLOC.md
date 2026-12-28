@@ -75,9 +75,16 @@ metadata, alignment, capacity rounding, descriptor storage, call stack, transien
 replacement copies, caller-owned returned values and the session's separate
 ID (up to 63 bytes) are outside the payload budget.
 `ValueStore::reserved_capacity_bytes()` reports requested vector/string capacity
-bytes excluding inline struct and allocator overhead, not RSS. Replacing a
-value builds its new owned string before replacing the old value, so both may
-coexist briefly. Ownership/RAII prevents common dangling pointers and double
+bytes excluding inline struct and allocator overhead, not RSS. Replacing an existing
+value reuses its retained string capacity. Only growth beyond capacity calls
+fallible reserve, before clearing the old contents; failure leaves the prior
+value intact. Shrinking a value does not shrink its allocation. Over a long
+workload, reserved capacities can accumulate to approximately max_entries ×
+max_item_bytes (plus capacity rounding and table storage), even if the current
+payload budget is much smaller. Remove transfers the String (including its
+capacity) to the caller, which should drop it when finished; clear frees the
+container. Growth may transiently require both old and new storage inside the
+allocator. None of these APIs promise zeroization of previously stored bytes. Ownership/RAII prevents common dangling pointers and double
 frees in safe code; it does not prove absence of leaks (forget/cycles in consumer
 code), fragmentation, allocation latency spikes or process-level OOM. The
 allocator can still abort instead of returning null. For hard real-time
@@ -117,3 +124,5 @@ maximal values, metadata overhead may make dynamic allocation larger; update
 allocations can be slower even when sparse memory savings are large.
 
 See [benchmark results](benchmarks/README.md).
+
+For the capacity-reuse optimization and same-host before/after timing, see [issue #21 benchmark](benchmarks/OPTIMIZATION.md).

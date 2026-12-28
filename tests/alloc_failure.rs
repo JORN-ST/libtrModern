@@ -107,3 +107,66 @@ fn queue_and_session_allocation_failure_is_transactional() {
     assert_eq!(session.active_id(), None);
     session.begin(b"id").unwrap();
 }
+
+fn assert_no_allocation<T>(f: impl FnOnce() -> T) -> T {
+    FAIL_AFTER.with(|cell| cell.set(Some(0)));
+    let result = f();
+    let remaining = FAIL_AFTER.with(|cell| cell.replace(None));
+    assert_eq!(remaining, Some(0), "unexpected allocation attempt");
+    result
+}
+
+#[test]
+fn existing_value_reuses_capacity_without_allocation() {
+    let mut store = ValueStore::new(limits());
+    store.record(0, "abcdefgh").unwrap();
+    let reserved = store.reserved_capacity_bytes();
+    for value in ["12345678", "é", "", "abcdefgh"] {
+        assert_eq!(assert_no_allocation(|| store.record(0, value)), Ok(()));
+        assert_eq!(store.get(0), Some(value));
+        assert_eq!(store.payload_bytes(), value.len());
+        assert_eq!(store.reserved_capacity_bytes(), reserved);
+    }
+    // Force a growth well beyond the small initial capacity.
+    let larger = "x".repeat(1024);
+    assert_eq!(
+        fail_at(0, || store.record(0, &larger)),
+        Err(Error::AllocationFailed)
+    );
+    assert_eq!(store.get(0), Some("abcdefgh"));
+    assert_eq!(store.payload_bytes(), 8);
+    assert_eq!(store.reserved_capacity_bytes(), reserved);
+    store.record(0, &larger).unwrap();
+    let grown = store.reserved_capacity_bytes();
+    assert!(grown >= reserved + 1016);
+    assert_eq!(assert_no_allocation(|| store.record(0, "small")), Ok(()));
+    assert_eq!(store.payload_bytes(), 5);
+    assert_eq!(store.reserved_capacity_bytes(), grown);
+    assert_eq!(store.remove(0).as_deref(), Some("small"));
+    assert_eq!(store.payload_bytes(), 0);
+    store.clear();
+    assert_eq!(store.reserved_capacity_bytes(), 0);
+}
+
+#[test]
+fn rejected_over_budget_update_does_not_change_reservation() {
+    let mut store = ValueStore::new(Limits {
+        max_entries: 2,
+        max_item_bytes: 10,
+        max_payload_bytes: 10,
+    });
+    store.record(0, "123456").unwrap();
+    store.record(1, "1234").unwrap();
+    let reserved = store.reserved_capacity_bytes();
+    assert_eq!(
+        assert_no_allocation(|| store.record(1, "12345")),
+        Err(Error::PayloadLimit)
+    );
+    assert_eq!(
+        assert_no_allocation(|| store.record(1, "12345678901")),
+        Err(Error::ItemLimit)
+    );
+    assert_eq!(store.get(1), Some("1234"));
+    assert_eq!(store.payload_bytes(), 10);
+    assert_eq!(store.reserved_capacity_bytes(), reserved);
+}

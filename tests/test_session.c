@@ -22,9 +22,9 @@ static void test_state_and_queue(void) {
   TEST_ASSERT_EQUAL_INT(TRM_RPC_REBOOT, e->rpc);
 }
 static void test_backoff(void) {
-  TEST_ASSERT_EQUAL_INT64(1000, trm_backoff_ms(1));
-  TEST_ASSERT_EQUAL_INT64(2000, trm_backoff_ms(2));
-  TEST_ASSERT_EQUAL_INT64(60000, trm_backoff_ms(20));
+  TEST_ASSERT_TRUE(trm_backoff_ms(1) == 1000);
+  TEST_ASSERT_TRUE(trm_backoff_ms(2) == 2000);
+  TEST_ASSERT_TRUE(trm_backoff_ms(20) == 60000);
   trm_session_t s;
   trm_session_init(&s);
   trm_session_enqueue(&s, TRM_RPC_DOWNLOAD, "9");

@@ -18,3 +18,9 @@
 - Python and Rust generators with golden test
 - C11 and C++23 codec, SQLite backup, versioning
 - Doxygen documentation, local CI 8/8
+
+## Unreleased
+- Model values in RAM: all parameter instances in one static structure, get/set API with type validation and CWMP fault codes 9005-9008 (C and C++ tests).
+- Codec: Set/GetParameterValues name/value extraction, Fault 9000-9019 write/parse on the tokenising parser.
+- CWMP session state machine with fixed RPC queue and exponential-backoff retry.
+- Session benchmark now measures parse + session + model set + InformResponse.

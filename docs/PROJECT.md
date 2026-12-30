@@ -112,3 +112,7 @@ test suite does not verify its server configuration or performance.
 
 See the [roadmap](https://github.com/JORN-ST/libtrModern/blob/main/ROADMAP.md)
 for namespace handling, session state, transport and hardware qualification.
+
+## Model values, codec values, session
+
+Static all-instances model values with validated get/set, parameter name/value extraction and Fault support in the codec, and a session state machine with RPC queue and backoff retry. See README and CHANGELOG.

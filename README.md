@@ -92,3 +92,7 @@ when changing compilers. The script builds Debug libraries with SQLite,
 prints the codec executable's ELF header and runs CTest via qemu-mipsel
 with the target sysroot. CI archives static libraries and LastTest.log.
 Other targets are arm-linux-gnueabihf and aarch64-linux-gnu.
+
+## Model values and session
+
+All TR-181 parameter instances live in one static RAM structure (`trm_model`); `trm_model_get`/`trm_model_set` validate access and types and return CWMP fault codes. The codec extracts parameter names and values and writes/parses Fault 9000-9019. `trm_session_t` is the CWMP session state machine with a fixed RPC queue and exponential-backoff retry.

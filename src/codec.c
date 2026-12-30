@@ -1,5 +1,7 @@
 #include "libtrModern/codec.h"
 
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 static const struct {
   const char* name;
@@ -89,6 +91,10 @@ int trm_codec_parse(const char* xml, size_t len, trm_message_t* out) {
     int id = depth == 3 && local(stack[1], "Header") && local(stack[2], "ID");
     int param = depth == 5 && local(stack[1], "Body") && local(stack[3], "ParameterNames") &&
                 local(stack[4], "string");
+    int pname = depth == 6 && local(stack[1], "Body") && local(stack[5], "Name");
+    int pvalue = depth == 6 && local(stack[1], "Body") && local(stack[5], "Value");
+    int fcode = depth >= 3 && local(stack[depth - 1], "FaultCode");
+    int fstring = depth >= 3 && local(stack[depth - 1], "FaultString");
     ++p;
     if (p == end) return -1;
     if (*p == '/') {
@@ -100,15 +106,33 @@ int trm_codec_parse(const char* xml, size_t len, trm_message_t* out) {
       while (p < end && space(*p)) ++p;
       if (p == end || *p != '>') return -1;
       if (id && read_id(text, text_end, out)) return -1;
-      if (param) {
+      if (param || pname) {
         if (out->name_count >= 64) return -1;
         out->names[out->name_count] = text;
         out->name_lens[out->name_count++] = (size_t)(text_end - text);
       }
+      if (pvalue) {
+        if (out->value_count >= 64) return -1;
+        out->values[out->value_count] = text;
+        out->value_lens[out->value_count++] = (size_t)(text_end - text);
+      }
+      if (fcode) {
+        char tmp[16] = {0};
+        size_t n = (size_t)(text_end - text);
+        if (n >= sizeof(tmp)) return -1;
+        memcpy(tmp, text, n);
+        out->fault_code = atoi(tmp);
+      }
+      if (fstring) {
+        size_t n = (size_t)(text_end - text);
+        if (n >= sizeof(out->fault_string)) n = sizeof(out->fault_string) - 1;
+        memcpy(out->fault_string, text, n);
+        out->fault_string[n] = 0;
+      }
       ++p;
       continue;
     }
-    if (id || param) return -1;
+    if (id || param || pname || pvalue || fcode || fstring) return -1;
     if (*p == '?' || ((end - p) >= 3 && !memcmp(p, "!--", 3))) {
       int pi = *p == '?';
       p += pi ? 1 : 3;
@@ -202,4 +226,30 @@ int trm_codec_write_inform_response(char* buf, size_t cap, const char* id) {
   }
   buf[n] = 0;
   return (int)n;
+}
+
+int trm_codec_write_fault(char* buf, size_t cap, const char* id, int code,
+                          const char* fault_string) {
+  if (!buf || !cap || code < 9000 || code > 9019) return -1;
+  if (!id) id = "1";
+  if (!fault_string) fault_string = "";
+  char head[512];
+  int hn = snprintf(head, sizeof(head),
+                    "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+                    "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\" "
+                    "xmlns:cwmp=\"urn:dslforum-org:cwmp-1-0\">"
+                    "<soap:Header><cwmp:ID soap:mustUnderstand=\"1\">%s</cwmp:ID></soap:Header>"
+                    "<soap:Body><soap:Fault><faultcode>Client</faultcode>"
+                    "<faultstring>CWMP fault</faultstring><detail><cwmp:Fault>"
+                    "<FaultCode>%d</FaultCode><FaultString>",
+                    id, code);
+  const char* tail =
+      "</FaultString></cwmp:Fault></detail></soap:Fault></soap:Body></soap:Envelope>";
+  if (hn < 0) return -1;
+  size_t total = (size_t)hn + strlen(fault_string) + strlen(tail);
+  if (total + 1 > cap) return -1;
+  memcpy(buf, head, (size_t)hn);
+  memcpy(buf + hn, fault_string, strlen(fault_string));
+  memcpy(buf + hn + strlen(fault_string), tail, strlen(tail) + 1);
+  return (int)total;
 }

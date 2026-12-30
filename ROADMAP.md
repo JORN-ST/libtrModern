@@ -58,3 +58,8 @@ release with a sample client and a list of known limitations.
 ## Later exploration
 
 Evaluate delta firmware updates and a USP/MQTT bridge independently of 1.0.
+
+## Done
+- [x] Model values in RAM with get/set API
+- [x] Fault handling and parameter values in codec
+- [x] Session state machine, RPC queue, retry/backoff

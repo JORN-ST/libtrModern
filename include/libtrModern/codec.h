@@ -33,6 +33,12 @@ typedef struct {
   const char* names[64];
   size_t name_lens[64];
   size_t name_count;
+  /// Borrowed Set/GetParameterValues values, parallel to names.
+  const char* values[64];
+  size_t value_lens[64];
+  size_t value_count;
+  int fault_code;  ///< 9000-9019 for Fault, else 0.
+  char fault_string[128];
 } trm_message_t;
 /**
  * @brief Read one envelope using local names without namespace URI validation.
@@ -52,6 +58,9 @@ int trm_codec_parse(const char* xml, size_t len, trm_message_t* out);
  * @return Byte count excluding NUL, or -1 on invalid input or insufficient space.
  */
 int trm_codec_write_inform_response(char* buf, size_t cap, const char* id);
+/** Write a CWMP Fault (code 9000-9019). Returns length or -1. */
+int trm_codec_write_fault(char* buf, size_t cap, const char* id, int code,
+                          const char* fault_string);
 #ifdef __cplusplus
 }
 #endif

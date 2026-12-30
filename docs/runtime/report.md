@@ -1,68 +1,68 @@
-# TR-181 na Linuksie: pamięć procesu i czas CPU po zmianie na offsety
+# TR-181 on Linux: Process Memory and CPU Time After Switching to Offsets
 
-## Wynik dla projektanta urządzenia
+## Results for device designers
 
-W procesie używającym równocześnie C i C++ mediana RSS zmalała o 580 KiB
-na obu komputerach. Z tej różnicy 240 KiB odpowiada zmianie wielkości
-pamięci anonimowej. Wariant wyłącznie C oszczędził 248 KiB RSS, a wariant
-C++ 308 KiB. Każdy wariant czytał te same 3832 parametry.
+In a process using C and C++ simultaneously, median RSS fell by 580 KiB on
+both computers. Of that difference, 240 KiB corresponds to the change in
+anonymous memory. The C-only variant saved 248 KiB RSS, and the C++ variant
+saved 308 KiB. Each variant read the same 3,832 parameters.
 
-W mieszanym teście odczytu jednego znaku ścieżki i uprawnień w ustalonej
-losowej kolejności czas CPU na parametr spadł o 48,2% na lin-szczupak
-i 46,2% na vUbu. Przy pełnym skanowaniu tekstów korzyść była znacznie
-mniejsza. Na lin-szczupak uzyskaliśmy spadek o 3,3%, na vUbu zmiana
-wyniosła +0,1%, z wynikami po obu stronach zera.
+In the mixed test reading one path character and access permissions in a
+fixed random order, CPU time per parameter fell by 48.2% on Linux host A
+and 46.2% on Linux host B. The benefit was much smaller when scanning all text.
+The scan fell by 3.3% on Linux host A; on Linux host B it changed by +0.1%, with
+results on both sides of zero.
 
-**Regresje.** Na vUbu odczyt długości w C++ kosztował 0,616 zamiast
-0,349 ns na rekord (+75,3% w porównaniach parami). Skan uprawnień w C
-kosztował 0,321 zamiast 0,290 ns (+10,5%). Na lin-szczupak pełny skan
-C++ zwolnił o 1,9%. We wszystkich trzech przypadkach kierunek był taki
-sam w 21 parach. Warto zbadać generowany kod i wektoryzację, zanim
-przypiszemy przyczynę konkretnej instrukcji. C++ już wcześniej znał
-długość przez std::string_view. W C poprzedni wariant wywoływał strlen.
+**Regressions.** On Linux host B, reading the length in C++ cost 0.616 instead of
+0.349 ns per record (+75.3% in paired comparisons). A C access scan cost
+0.321 instead of 0.290 ns (+10.5%). The full C++ scan slowed by 1.9% on
+Linux host A. In all three cases, the direction was consistent in all
+21 pairs. Inspect generated code and vectorization before attributing the
+cause to a particular instruction. C++ already knew the length through
+`std::string_view`; the previous C implementation called `strlen`.
 
-## Dlaczego RSS zmienił się bardziej niż rozmiar tablic
+## Why RSS changed more than table size
 
-[Pomiar statyczny](../model-memory.md) objął dwie sekcje ELF. Tym razem
-odczytujemy pamięć całego procesu testowego po przejściu po modelu.
-Wykonywalne pliki PIE zawierały na obu hostach po 7667 relokacji RELATIVE
-dla pojedynczego API i 15 331 dla obu. Po zmianie pozostały 3. Różnica
-dla obu API odpowiada 3832 × 2 wskaźniki × 2 tablice. Każda relokacja
-ELF64 Rela w tych plikach ma 24 B. Zniknięcie 15 328 wpisów oznacza
-359,25 KiB mniej danych relokacji. Usunięcie wskaźników ogranicza też
-zapisy programu ładującego do stron danych. Rozmiary sekcji, wyrównanie,
-mapowanie stron i współdzielone biblioteki wpływają na wynik procesu.
-Nie można przypisać każdego bajtu RSS jednej sekcji bez dalszej analizy.
+[The static measurement](../model-memory.md) covered two ELF sections.
+This report reads the whole test process's memory after traversing the
+model. On both hosts, PIE executables contained 7,667 RELATIVE relocations
+for one API and 15,331 for both. After the change, only 3 remained. The
+difference for both APIs corresponds to `3832 × 2 pointers × 2 tables`.
+Each ELF64 Rela entry in these files is 24 B. Removing 15,328 entries
+means 359.25 KiB less relocation data. Removing pointers also reduces
+loader writes to data pages. Section sizes, alignment, page mapping and
+shared libraries all affect process measurements. Further analysis is
+needed to attribute every RSS byte to one section.
 
-RSS liczy strony rezydentne w pełnej wysokości. PSS dzieli koszt stron
-współdzielonych pomiędzy procesy. Private Dirty to prywatne zmodyfikowane
-strony. Anonymous to rezydentna pamięć anonimowa. Kolumny częściowo opisują
-te same strony i nie należy ich sumować. Różnica RSS nie oznacza tylu samo
-bajtów trwale zwolnionego RAM na urządzeniu. Nie mnożymy jej przez liczbę
-zarządzanych ONT.
+RSS counts resident pages in full. PSS apportions shared-page costs among
+processes. Private Dirty is privately modified pages. Anonymous is resident
+anonymous memory. These columns partially describe the same pages and
+should not be added together. An RSS difference does not mean that the same
+number of bytes of RAM has been permanently freed on the device. Do not
+multiply it by the number of managed ONTs.
 
-## Jak czytać wyniki
+## Interpreting the results
 
-W tabelach pamięci podano mediany i różnicę po minus przed w KiB.
-CPP oznacza C++, BOTH naprzemienne przebiegi C i C++ w jednym procesie.
-Czas podano w ns na parametr jednego API. W BOTH mianownik obejmuje oba
-przebiegi. Wartości poniżej 1 ns są średnim kosztem elementu w pętli,
-a nie opóźnieniem pojedynczego wywołania. Kolumny przed i po to osobne
-mediany. Zmiana CPU to mediana 21 zmian procentowych liczonych osobno
-dla każdej pary. Z tego powodu jej znak może się różnić od wyniku
-dzielenia median. Wartość ujemna oznacza krótszy czas. Q1 i Q3 to
-kwartyle zmian w parach, nie przedział ufności.
+Memory tables show medians and the after-minus-before difference in KiB.
+CPP means C++; BOTH means alternating C and C++ runs in one process. CPU
+time is in ns per parameter for one API. In BOTH, the denominator includes
+both runs. Values below 1 ns are average per-element loop costs, not the
+latency of a single call. Before and after columns are separate medians.
+CPU change is the median of 21 percentage changes computed separately for
+each pair. Its sign can therefore differ from the ratio of the medians.
+A negative value means less time. Q1 and Q3 are quartiles of paired
+changes, not a confidence interval.
 
-- **access** sumuje prawa dostępu po kolei, 2048 przebiegów.
-- **random** odczytuje bajt ścieżki o indeksie 7 oraz prawa dostępu,
-  512 przebiegów tej samej permutacji Fishera-Yatesa z ziarnem 42.
-  Indeks jest znany. Test nie szuka nazwy w tablicy.
-- **length** sumuje długości ścieżek po kolei, 512 przebiegów.
-- **scan** odczytuje prawa i każdy bajt ścieżki, oblicza sumę kontrolną,
-  sprawdza typ i końcowy NUL, 16 przebiegów. Arytmetyka sumy kontrolnej
-  stanowi część kosztu.
+- **access** sums access permissions sequentially, 2,048 passes.
+- **random** reads the path byte at index 7 and access permissions, for
+  512 passes over the same Fisher–Yates permutation with seed 42. The index
+  is known; the test does not search for a name in the table.
+- **length** sums path lengths sequentially, 512 passes.
+- **scan** reads permissions and every path byte, computes a checksum,
+  checks the type and final NUL, for 16 passes. Checksum arithmetic is part
+  of the measured cost.
 
-## lin-szczupak
+## Linux host A
 
 | API | RSS KiB | PSS KiB | Private Dirty KiB | Anonymous KiB |
 |---|---:|---:|---:|---:|
@@ -70,7 +70,7 @@ kwartyle zmian w parach, nie przedział ufności.
 | CPP | 2140 → 1832 (-308) | 654 → 346 (-308) | 260 → 112 (-148) | 260 → 112 (-148) |
 | BOTH | 2412 → 1832 (-580) | 926 → 346 (-580) | 352 → 112 (-240) | 352 → 112 (-240) |
 
-| API | Test | CPU ns przed | CPU ns po | Zmiana CPU | Q1 … Q3 | Szybsze pary | Czas rzeczywisty ns przed → po |
+| API | Test | CPU ns before | CPU ns after | CPU change | Q1 … Q3 | Faster pairs | Wall time ns before → after |
 |---|---|---:|---:|---:|---:|---:|---:|
 | C | access | 2.374 | 0.618 | -74.0% | -74.1% … -73.9% | 21/21 | 2.374 → 0.618 |
 | C | random | 3.837 | 3.016 | -21.4% | -22.2% … -20.9% | 21/21 | 3.837 → 3.017 |
@@ -85,7 +85,7 @@ kwartyle zmian w parach, nie przedział ufności.
 | BOTH | length | 5.197 | 0.778 | -85.0% | -85.2% … -85.0% | 21/21 | 5.198 → 0.778 |
 | BOTH | scan | 99.438 | 96.258 | -3.3% | -3.7% … -3.1% | 21/21 | 99.520 → 96.269 |
 
-## vubu
+## Linux host B
 
 | API | RSS KiB | PSS KiB | Private Dirty KiB | Anonymous KiB |
 |---|---:|---:|---:|---:|
@@ -93,7 +93,7 @@ kwartyle zmian w parach, nie przedział ufności.
 | CPP | 2344 → 2036 (-308) | 691 → 383 (-308) | 264 → 116 (-148) | 264 → 116 (-148) |
 | BOTH | 2616 → 2036 (-580) | 963 → 383 (-580) | 356 → 116 (-240) | 356 → 116 (-240) |
 
-| API | Test | CPU ns przed | CPU ns po | Zmiana CPU | Q1 … Q3 | Szybsze pary | Czas rzeczywisty ns przed → po |
+| API | Test | CPU ns before | CPU ns after | CPU change | Q1 … Q3 | Faster pairs | Wall time ns before → after |
 |---|---|---:|---:|---:|---:|---:|---:|
 | C | access | 0.290 | 0.321 | +10.5% | +8.1% … +14.5% | 0/21 | 0.290 → 0.321 |
 | C | random | 1.441 | 1.049 | -27.9% | -28.6% … -25.7% | 21/21 | 1.442 → 1.049 |
@@ -108,49 +108,50 @@ kwartyle zmian w parach, nie przedział ufności.
 | BOTH | length | 2.614 | 0.604 | -76.5% | -77.3% … -76.2% | 21/21 | 2.614 → 0.604 |
 | BOTH | scan | 43.370 | 43.547 | +0.1% | -0.6% … +1.3% | 8/21 | 43.377 → 43.556 |
 
-## Protokół i odtwarzanie
+## Protocol and reproduction
 
-| Host | Procesor | Linux | GCC/G++ | Logiczny CPU |
+| Host | Processor | Linux | GCC/G++ | Logical CPU |
 |---|---|---|---|---:|
-| lin-szczupak | Core i5 M 580 | 7.0.0-44-generic | 13.3.0 | 3 |
-| vUbu | Core i7-8565U | 6.18.58.1-microsoft-standard-WSL2 | 15.2.0 | 2 |
+| Linux host A | Core i5 M 580 | 7.0.0-44-generic | 13.3.0 | 3 |
+| Linux host B | Core i7-8565U | 6.18.58.1-microsoft-standard-WSL2 | 15.2.0 | 2 |
 
-Oba hosty pracowały natywnie w architekturze x86-64, vUbu w WSL2.
-Wersje modelu pochodzą z commitów `31a59e0` i `6e5e95a`. Sterownik
-pobiera pliki z lokalnej historii Git. Kompiluje C11 i C++23 w osobnych
-jednostkach z `-O3 -fPIE -fno-lto`, linkuje przez g++ z `-pie -Wl,-z,now`.
-Każdy z sześciu programów używa tych samych pętli testowych. Programy
-powstają na ext4. Przed pomiarem wykonujemy fsync, a procesy dziedziczą
-przypisanie do jednego logicznego CPU.
+Both hosts ran on x86-64; Linux host B ran under WSL2. Model versions
+come from commits `31a59e0` and `6e5e95a`. The driver retrieves files from
+local Git history. It compiles C11 and C++23 separately with
+`-O3 -fPIE -fno-lto` and links with g++ using `-pie -Wl,-z,now`. All six
+programs use the same test loops. Programs are built on ext4. Before
+measurement, the driver runs fsync, and processes inherit an affinity to
+one logical CPU.
 
-Pierwsza runda rozgrzewa system i jest pomijana. Następnie 21 rund po
-6 świeżych procesów daje 126 obserwacji pamięci na komputer. Kolejność
-starej i nowej wersji zmienia się co rundę, a kolejność API rotuje.
-Każdy proces najpierw sprawdza pełny model. Każdy test ma 4 przebiegi
-rozgrzewkowe na API. Zegary CLOCK_PROCESS_CPUTIME_ID i CLOCK_MONOTONIC
-obejmują tylko pętle pomiarowe. Po testach proces czeka, a rodzic odczytuje
-`/proc/PID/smaps_rollup`. To pojedynczy stan po rozgrzaniu, bez pomiaru
-szczytu, czasu startu, sesji sieciowej ani SQLite. Cztery wiersze procesu
-w CSV powtarzają ten sam odczyt pamięci. Skrypt bierze go tylko raz.
-Sumy kontrolne i liczby operacji są sprawdzane między wariantami i hostami.
+The first round warms the system and is discarded. Then 21 rounds of six
+fresh processes produce 126 memory observations per computer. The old and
+new versions alternate order each round, and API order rotates. Each
+process first validates the complete model. Each test has four warm-up
+passes per API. `CLOCK_PROCESS_CPUTIME_ID` and `CLOCK_MONOTONIC` cover only
+the measurement loops. After testing, the process waits while its parent
+reads `/proc/PID/smaps_rollup`. This is one warmed-up snapshot, not a peak
+measurement; startup time, network sessions and SQLite are not measured.
+Four process rows in the CSV repeat the same memory reading; the script
+uses it only once. Checksums and operation counts are compared across
+variants and hosts.
 
-Wymagany jest pełny klon z oboma commitami, Linux z procfs, Python 3,
-GCC, G++ z obsługą C++23 i readelf. W katalogu głównym repozytorium wykonaj
+Requirements: a full clone containing both commits, Linux with procfs,
+Python 3, GCC, G++ with C++23 support and readelf. From the repository root:
 
 ```sh
-# Wskaż lokalny katalog na ext4 z możliwością uruchamiania programów.
+# Point to a local ext4 directory where executables can run.
 BENCH_DIR="$HOME" python3 bench/runtime/run.py > local.csv 2> local.log
 python3 bench/runtime/summary.py local.csv
-# Odtworzenie tabel z opublikowanych próbek
-python3 bench/runtime/summary.py docs/runtime/lin-szczupak.csv docs/runtime/vubu.csv
+# Recreate tables from the published samples.
+python3 bench/runtime/summary.py docs/runtime/host-a.csv docs/runtime/host-b.csv
 ```
 
-Na lin-szczupak użyto `BENCH_DIR=/tmp`, na vUbu katalogu domowego.
-Nie blokowano taktowania ani aktywności innych procesów. Między hostami
-różnią się też kompilatory. Porównuj warianty na tym samym komputerze.
-Do oceny MIPS i ARM potrzeba osobnych pomiarów sprzętowych. Wyników
-czasowych x86-64 nie należy przenosić na QEMU lub docelowy SoC.
+Linux host A used `BENCH_DIR=/tmp`; Linux host B used its home directory. CPU
+frequency and activity from other processes were not controlled. The hosts
+also use different compilers. Compare variants on the same computer.
+Separate hardware measurements are needed for MIPS and ARM. Do not
+extrapolate x86-64 timing results to QEMU or the target SoC.
 
-[Próbki lin-szczupak](https://github.com/JORN-ST/libtrModern/blob/main/docs/runtime/lin-szczupak.csv)
-· [Próbki vUbu](https://github.com/JORN-ST/libtrModern/blob/main/docs/runtime/vubu.csv)
-· [Kod benchmarku](https://github.com/JORN-ST/libtrModern/tree/main/bench/runtime)
+[Linux host A samples](https://github.com/JORN-ST/libtrModern/blob/main/docs/runtime/host-a.csv)
+· [Linux host B samples](https://github.com/JORN-ST/libtrModern/blob/main/docs/runtime/host-b.csv)
+· [Benchmark code](https://github.com/JORN-ST/libtrModern/tree/main/bench/runtime)

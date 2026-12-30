@@ -1,125 +1,130 @@
-# TR-181: wspólny model C i C++ oraz pomiar pamięci
+# TR-181: Shared C and C++ Model and Memory Measurements
 
-[Pomiar RSS, PSS i czasu CPU na dwóch hostach](runtime/report.md)
-## Co zmienia się w urządzeniu ONT
+[RSS, PSS and CPU-time report on two hosts](runtime/report.md)
 
-Dla 3832 parametrów Device:2.14 obie warstwy językowe czytają teraz jedną
-tablicę rekordów i jedną pulę ścieżek. W pomiarze MIPS32r2 obraz używający
-obu API zajmuje 212 483 B danych modelu zamiast 304 448 B. Różnica wynosi
-91 965 B. Jeżeli firmware używa wyłącznie C, właściwym punktem odniesienia
-jest 227 808 B i zysk wynosi 15 325 B. Wyboru wiersza należy dokonać według
-tego, które tablice rzeczywiście zostały dołączone do programu.
+## What changes on an ONT
 
-Model zawiera metadane. Nie liczymy wartości parametrów, buforów wiadomości,
-instancji obiektów ani bazy SQLite. Jedna kopia biblioteki obsługuje wiele
-sesji. Oszczędności nie mnożą się automatycznie przez liczbę ONT lub sesji.
+For 3,832 Device:2.14 parameters, both language interfaces now read one
+record table and one path pool. In the MIPS32r2 measurement, an image using
+both APIs contains 212,483 B of model data instead of 304,448 B, a reduction
+of 91,965 B. If firmware uses only C, the appropriate baseline is 227,808 B
+and the reduction is 15,325 B. Choose the row based on which tables are
+actually linked into the program.
 
-## Dlaczego poprzednia reprezentacja była większa
+The model contains metadata only. It excludes parameter values, message
+buffers, object instances and the SQLite database. One library copy serves
+many sessions; savings do not automatically multiply by the number of ONTs
+or sessions.
 
-W C każdy rekord przechowywał dwa adresy i enum. W C++ każdy z dwóch
-`std::string_view` zawierał adres i długość. Na ABI 64-bitowym dochodziły
-4 bajty wyrównania po enum. Linker już wcześniej łączył identyczne literały.
-Koszt używania obu API wynikał z dwóch różnych tablic, choć ścieżki były wspólne.
+## Why the previous representation was larger
 
-| ABI | Stare C | Stare C++ | Obie tablice | Nowa tablica |
+Each C record stored two addresses and an enum. Each of the two C++
+`std::string_view` values stored an address and a length. On a 64-bit ABI,
+the enum also required 4 bytes of padding. The linker already merged
+identical string literals. The cost of using both APIs came from keeping
+two different tables even though their paths were shared.
+
+| ABI | Previous C | Previous C++ | Both tables | New table |
 |---|---:|---:|---:|---:|
-| 32 bity | 12 × 3832 = 45 984 B | 20 × 3832 = 76 640 B | 122 624 B | 30 656 B |
-| 64 bity | 24 × 3832 = 91 968 B | 40 × 3832 = 153 280 B | 245 248 B | 30 656 B |
+| 32-bit | 12 × 3832 = 45,984 B | 20 × 3832 = 76,640 B | 122,624 B | 30,656 B |
+| 64-bit | 24 × 3832 = 91,968 B | 40 × 3832 = 153,280 B | 245,248 B | 30,656 B |
 
-Sam rekord zajmuje teraz 8 B. Zysk dla samej tablicy C wynosi 33,33% na
-32 bitach i 66,67% na 64 bitach. Dla C++ wynosi odpowiednio 60% i 80%.
-Cały model zyskuje mniej, bo tekst ścieżek nadal zajmuje 181 817 B.
+Each record now occupies 8 B. The table-only reduction is 33.33% for C on
+32-bit and 66.67% on 64-bit; for C++ it is 60% and 80%, respectively. The
+whole model saves less because path strings still occupy 181,817 B.
 
-## Jak odczytać rekord
+## Reading a record
 
-| Bajty | Pole | Interpretacja |
+| Bytes | Field | Meaning |
 |---|---|---|
-| 0–3 | path_offset | Liczba bajtów od początku trm_path_pool |
-| 4–5 | path_length | Liczba bajtów tekstu bez końcowego NUL |
-| 6 | access | 0 oznacza odczyt, 1 odczyt i zapis |
-| 7 | type_id | 1 oznacza dotychczasową etykietę string |
+| 0–3 | path_offset | Byte offset from the beginning of `trm_path_pool` |
+| 4–5 | path_length | Text length in bytes, excluding the terminating NUL |
+| 6 | access | 0 means read-only; 1 means read and write |
+| 7 | type_id | 1 is the existing `string` label |
 
-Pierwszy tekst `Device.ATM.Link.{i}.AAL` ma 23 bajty. Znak NUL zajmuje
-bajt 23, a `Device.ATM.Link.{i}.Alias` zaczyna się w bajcie 24.
-Jeśli początek puli ma adres `0x80000000`, drugi tekst ma adres
-`0x80000018`. Po przeniesieniu puli zmienia się tylko adres bazowy.
-16-bitowe przesunięcie objęłoby tylko 65 536 pozycji, dlatego offset
-jest 32-bitowy. Długość opisuje pojedynczą nazwę i mieści się w 16 bitach.
+The first string, `Device.ATM.Link.{i}.AAL`, is 23 bytes long. Its NUL
+occupies byte 23, and `Device.ATM.Link.{i}.Alias` begins at byte 24. If the
+pool begins at address `0x80000000`, the second string is at
+`0x80000018`. Moving the pool changes only its base address. A 16-bit offset
+would cover only 65,536 positions, so offsets are 32-bit. A length describes
+one name and fits in 16 bits.
 
-Generatory sortują ścieżki i dodają do bieżącego przesunięcia długość
-plus jeden. Ostatni NUL dopisuje kompilator. Generowanie kończy się błędem
-dla przepełnienia lub niedozwolonych znaków. Obowiązuje dotychczasowe
-uproszczenie typów do string. Dodanie typów wymaga rozszerzenia mapowania
-nazw i długości. Układ jest natywny dla docelowego ABI. Zapis surowej
-struktury jako przenośnego pliku wymaga ustalenia kolejności bajtów,
-wersji i walidacji zakresów.
+The generators sort paths and advance the current offset by the string
+length plus one. The compiler appends the final NUL. Generation fails on
+overflow or disallowed characters. The existing simplification to the
+`string` type remains. Adding types requires extending the name and length
+mapping. The layout is native to the target ABI. Storing the raw structure
+as a portable file would require defining byte order, versioning and range
+validation.
 
-## Wyniki po linkowaniu
+## Linked-image results
 
-Wszystkie liczby poza ostatnią kolumną podano w bajtach. Zysk procentowy
-to 100 × (przed − po) / przed. 1 KiB = 1024 B.
+All values except the final column are in bytes. Percentage saved is
+`100 × (before − after) / before`. 1 KiB = 1024 B.
 
-| Platforma | API | Przed | Po | Odzyskane | Zysk |
+| Platform | API | Before | After | Saved | Reduction |
 |---|---|---:|---:|---:|---:|
-| MIPS32r2 LE | C | 227808 | 212483 | 15325 | 6,73% |
-| MIPS32r2 LE | C++ | 258464 | 212483 | 45981 | 17,79% |
-| MIPS32r2 LE | C i C++ | 304448 | 212483 | 91965 | 30,21% |
-| ARMv7 HF | C | 227808 | 212483 | 15325 | 6,73% |
-| ARMv7 HF | C++ | 258464 | 212483 | 45981 | 17,79% |
-| ARMv7 HF | C i C++ | 304448 | 212483 | 91965 | 30,21% |
-| AArch64 | C | 273792 | 212483 | 61309 | 22,39% |
-| AArch64 | C++ | 335104 | 212483 | 122621 | 36,59% |
-| AArch64 | C i C++ | 427072 | 212483 | 214589 | 50,25% |
-| x86-64 | C | 273792 | 212487 | 61305 | 22,39% |
-| x86-64 | C++ | 335104 | 212487 | 122617 | 36,59% |
-| x86-64 | C i C++ | 427072 | 212487 | 214585 | 50,25% |
+| MIPS32r2 LE | C | 227808 | 212483 | 15325 | 6.73% |
+| MIPS32r2 LE | C++ | 258464 | 212483 | 45981 | 17.79% |
+| MIPS32r2 LE | C and C++ | 304448 | 212483 | 91965 | 30.21% |
+| ARMv7 HF | C | 227808 | 212483 | 15325 | 6.73% |
+| ARMv7 HF | C++ | 258464 | 212483 | 45981 | 17.79% |
+| ARMv7 HF | C and C++ | 304448 | 212483 | 91965 | 30.21% |
+| AArch64 | C | 273792 | 212483 | 61309 | 22.39% |
+| AArch64 | C++ | 335104 | 212483 | 122621 | 36.59% |
+| AArch64 | C and C++ | 427072 | 212483 | 214589 | 50.25% |
+| x86-64 | C | 273792 | 212487 | 61305 | 22.39% |
+| x86-64 | C++ | 335104 | 212487 | 122617 | 36.59% |
+| x86-64 | C and C++ | 427072 | 212487 | 214585 | 50.25% |
 
-## Metoda i granice pomiaru
+## Method and measurement limits
 
-Punktem odniesienia jest commit `31a59e07217eb6ab4f34db38f69f5915eb63bc09`.
-Pomiary wykonano na vUbu (WSL2, x86-64), kompilując ten sam model przy użyciu
-Zig 0.14.1 jako sterownika Clang, C11 i C++23, `-O2 -g0 -fPIC` oraz
-LLD 23.1.8 z `-shared --no-undefined`. Każdy wariant ma małe funkcje
-odwołujące się do danych. Stare C++ korzystało z tablicy w nagłówku,
-nowe łączy się z obiektem C. Zmierzono 24 obrazy ELF bez uruchamiania
-ich na fizycznych płytkach.
+The baseline is commit
+`31a59e07217eb6ab4f34db38f69f5915eb63bc09`. Measurements ran on Linux host B
+(WSL2, x86-64), compiling the same model with Zig 0.14.1 as the Clang
+driver, C11 and C++23, `-O2 -g0 -fPIC`, and LLD 23.1.8 with
+`-shared --no-undefined`. Each variant has small functions that reference
+the data. The previous C++ implementation used a table in the header; the
+new implementation links to the C object. We measured 24 ELF images
+without running them on physical boards.
 
-Sumujemy rozmiary sekcji `.rodata` i `.data.rel.ro` z GNU size. W starym
-modelu literały zajmują 181 824 B, w tym 7 B etykiety string z NUL.
-Rekordy ze wskaźnikami trafiają do sekcji danych wymagających relokacji.
-W nowym obrazie obie tablice danych mieszczą się w `.rodata`. Suma
-181 817 + 30 656 + 7 wynosi 212 480 B. Reszta to 3 B lub 7 B wyrównania.
-W pomiarze nie wliczamy kodu, GOT, tablic relokacji, nagłówków ELF ani
-wyrównania stron. Zmiana flag, linkera lub pozostałych obiektów może
-zmienić wynik.
+We sum the `.rodata` and `.data.rel.ro` section sizes reported by GNU size.
+In the previous model, string literals occupy 181,824 B, including the
+7-byte `string` label and its NUL. Pointer-based records go into sections
+that require relocations. In the new image, both data tables fit in
+`.rodata`. The sum `181817 + 30656 + 7` is 212,480 B. The remainder is
+3 B or 7 B of alignment. The measurement excludes code, GOT, relocation
+tables, ELF headers and page alignment. Different flags, linkers or other
+objects may change the result.
 
-Dane tylko do odczytu mogą być współdzielone przez procesy lub pozostać
-we Flash, jeśli platforma i skrypt linkera to umożliwiają. Nie każda
-strona musi być rezydentna. Do oceny RAM procesu należy osobno zmierzyć
-RSS, PSS i Private_Dirty przy takim samym obciążeniu. Raport nie dowodzi
-przyspieszenia. Dostęp wymaga dodawania adresu bazowego, ale mniejsza
-tablica może zmniejszać liczbę odczytów linii cache. Nie stosujemy
-wymuszonego pakowania, aby uniknąć niewyrównanych odczytów na MIPS i ARM.
+Read-only data may be shared between processes or remain in Flash if the
+platform and linker script allow it. Not every page must be resident. To
+evaluate process RAM, measure RSS, PSS and Private_Dirty separately under
+the same workload. This report does not demonstrate a speedup. Access
+requires adding the base address, but the smaller table may reduce cache
+line reads. We do not force packing, avoiding unaligned reads on MIPS and
+ARM.
 
-## Powtórzenie pomiaru
+## Reproducing the measurement
 
-Wymagany jest lokalny commit bazowy, Bash, Git, tar, Zig, ld.lld,
-GNU size i awk w PATH. Z katalogu głównego repozytorium wykonaj
+You need the local baseline commit, Bash, Git, tar, Zig, ld.lld, GNU size
+and awk in `PATH`. From the repository root, run:
 
 ```sh
 bash scripts/measure-model.sh > /tmp/model-memory.csv
 diff -u docs/model-memory.csv /tmp/model-memory.csv
 ```
 
-[Surowe wyniki CSV](https://github.com/JORN-ST/libtrModern/blob/main/docs/model-memory.csv)
-zawierają obie sekcje osobno. Inna wersja narzędzi może zmienić wyrównanie.
+[Raw CSV results](model-memory.csv) contain both sections separately.
+Different tool versions may change alignment.
 
-## Migracja klientów
+## Client migration
 
-Zmiana łamie ABI. Przebuduj bibliotekę i wszystkie zależne projekty.
-Nowy symbol trm_compact_params zapobiega powiązaniu starego odwołania
-do trm_params z rekordem o innym układzie. Nagłówek C zachowuje nazwę
-trm_params jako alias. Zastąp odczyty pól path i type funkcjami
+This change breaks the ABI. Rebuild the library and every dependent
+project. The new `trm_compact_params` symbol prevents an old reference to
+`trm_params` from binding to a record with a different layout. The C header
+retains `trm_params` as an alias. Replace reads of the `path` and `type`
+fields with functions:
 
 ```c
 const char *name = trm_param_path(i);
@@ -131,18 +136,19 @@ if (name && type) {
 }
 ```
 
-Wskaźniki pozostają ważne do wyładowania biblioteki. Nie wolno ich zwalniać.
-Poza zakresem obie funkcje zwracają NULL. W C++ zachowano size(), indeksowanie
-i pętlę zakresową. Sprawdź indeks przed użyciem operatora []. Widok ParamDesc
-powstaje przez wartość i wskazuje na te same teksty co C. Nie ma tablicy
-std::array do pobrania przez data() ani stałych wyrażeń z treścią rekordów.
-Klient C++ musi linkować trmodern lub trmodern_cpp. SQLite zachowuje ścieżki,
-uprawnienia i nazwy typów, więc schemat kopii nie wymaga migracji.
+Pointers remain valid until the library is unloaded; do not free them.
+Both functions return NULL for an out-of-range index. C++ retains `size()`,
+indexing and range-based iteration. Check the index before using `operator[]`.
+The `ParamDesc` view is returned by value and refers to the same strings as
+C. There is no `std::array` available through `data()` and record contents
+are not constant expressions. C++ clients must link `trmodern` or
+`trmodern_cpp`. SQLite retains paths, permissions and type names, so the
+copy schema does not need migration.
 
-## Kontrola poprawności
+## Correctness checks
 
-Testy sprawdzają granice, ciągłość puli, NUL, kolejność i współdzielenie
-adresów C i C++. Niezależny test porównuje rekordy z XML. Generatory Python
-i Rust mają dawać identyczne pliki. Na vUbu porównano też wszystkie 3832
-wiersze SQLite po zmianie z poprzednimi rekordami C. Ścieżki, uprawnienia
-oraz etykiety typów były identyczne.
+Tests check bounds, pool continuity, NUL termination, sorting and shared
+C/C++ addresses. An independent test compares records with the XML.
+The Python and Rust generators must produce identical files. On Linux host B, all
+3,832 SQLite rows after the change were also compared with the previous C
+records. Paths, permissions and type labels were identical.

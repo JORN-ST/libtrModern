@@ -1,20 +1,18 @@
-# Kontrakt generatora modelu libtrModern
-- Wejscie: model/tr-181-2-14-1-common.xml
-- Wyjscie: include/libtrModern/model_generated.h, src/model_generated.c, include/libtrModern/model_generated.hpp
-- Determinizm: sortowanie po sciezce parametru, brak timestampow
-- Hash modelu w naglowku generowanego kodu
-- Python = referencja, Rust = binarka produkcyjna
-- Golden test: output obu generatorow identyczny wraz z SHA-256, rozjazd = FAIL CI
-- Typ parametru v1: string dla wszystkich, typy szczegolowe w kolejnej wersji kontraktu
+# libtrModern Model Generator Contract
+
+- Input: `model/tr-181-2-14-1-common.xml`
+- Outputs: `include/libtrModern/model_generated.h`, `src/model_generated.c` and `include/libtrModern/model_generated.hpp`
+- Determinism: sort by parameter path; do not include timestamps.
+- The generated code header records the model hash.
+- Python is the reference implementation; Rust is the production generator.
+- Golden test: both generators must produce identical output and SHA-256 hashes. Any difference fails CI.
+- Parameter type in contract v1: `string` for every parameter. Specific types belong to a future contract version.
 
 ## Rekord kompaktowy
 
-Szablony `tools/templates` definiują wspólny format. Python i Rust niezależnie
-liczą przesunięcia, długości i prawa dostępu. Rust wymaga programu sha256sum.
-Dozwolone są litery ASCII, cyfry, kropki, podkreślenia, myślniki, spacje
-i nawiasy klamrowe. Zachowujemy także końcową spację występującą w 2.13.
-Każdy napis ma najwyżej 65535 bajtów bez NUL. Pula ma najwyżej 4294967295
-bajtów. Pusty model jest błędem.
+The `tools/templates` files define a shared format. Python and Rust independently calculate offsets, lengths and access permissions. The Rust generator requires `sha256sum`.
+
+Allowed path characters are ASCII letters, digits, periods, underscores, hyphens, spaces and braces. Trailing spaces present in version 2.13 are preserved. Each string may contain at most 65,535 bytes excluding NUL; the pool may contain at most 4,294,967,295 bytes. An empty model is an error.
 
 ```sh
 python3 tools/gen_model.py model/tr-181-2-14-1-common.xml \
@@ -23,4 +21,4 @@ python3 tools/gen_model.py model/tr-181-2-14-1-common.xml \
 bash scripts/ci.sh --generators-only
 ```
 
-[Układ bajtów, pomiary i migracja](model-memory.md)
+[Record layout, measurements and migration](model-memory.md)

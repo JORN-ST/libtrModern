@@ -1,9 +1,9 @@
-# libtrModern
+# libtrModern — C11/C++23 TR-069/TR-181 Device Management Library
 
 ![C](https://img.shields.io/badge/C-11-blue) ![C++](https://img.shields.io/badge/C%2B%2B-23-blue) ![CMake](https://img.shields.io/badge/CMake-Ninja-green) ![SQLite](https://img.shields.io/badge/SQLite-3.55-lightgrey) ![Rust](https://img.shields.io/badge/Rust-generator-orange) ![Python](https://img.shields.io/badge/Python-generator-yellow) ![License](https://img.shields.io/badge/License-PolyForm%20Noncommercial-red)
 
 
-Modern TR-069/TR-181 library in C11 and C++23.
+An embedded TR-069/TR-181 device-management library in C11 and C++23. `libtrModern` provides a shared Broadband Forum Device:2.14 data model, a C11 CWMP codec and a C++23 API for gateways, ONTs and ACS integrations.
 
 - Full TR-181 Device:2.14 model generated from Broadband Forum XML:
   3832 parameters, 471 objects, one 30,656-byte descriptor table and a 181,817-byte path pool.
@@ -27,7 +27,7 @@ Use a fresh build directory per branch. Set `-DTRM_CPP=OFF` for a C-only toolcha
 
 ## Embedded Linux
 
-[Profiles, model subsets, stack budgets and benchmarks (PL)](docs/embedded.md) · [Embedded CI](https://github.com/JORN-ST/libtrModern/actions/workflows/embedded.yml)
+[Embedded Linux profiles, model subsets, stack budgets and benchmarks](docs/embedded.md) · [Embedded CI](https://github.com/JORN-ST/libtrModern/actions/workflows/embedded.yml)
 
 Use `cmake --preset Release` for the hardened Linux baseline. Plain CMake
 keeps SDK policy. For ONT builds compare EmbeddedSize with Release on the target.
@@ -38,7 +38,7 @@ Rebuild all consumers. Use `trm_param_path(i)` and `trm_param_type(i)` in C.
 C++ `kParams[i]` returns a view by value and requires linking the C model.
 With both APIs linked, measured model data fell by 30.21% on MIPS32 and ARMv7
 and 50.25% on AArch64 and x86-64. These are ELF section sizes, not process RSS.
-[Detailed report and migration (PL)](docs/model-memory.md) · [Raw CSV](docs/model-memory.csv)
+[Detailed report and migration guide](docs/model-memory.md) · [Raw CSV](docs/model-memory.csv)
 
 ## Runtime benchmark (Linux x86-64)
 
